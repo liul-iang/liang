@@ -1,0 +1,315 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ Title="Mist   /   夜航" Width="1120" Height="820" MinWidth="880" MinHeight="550"
+ WindowStartupLocation="CenterScreen" FontFamily="Microsoft YaHei UI" FontSize="13"
+ Background="#F4F4FB" Foreground="#192B30" UseLayoutRounding="True" AllowDrop="True">
+ <Window.Resources>
+  <BooleanToVisibilityConverter x:Key="VisibleWhen"/>
+  <Style x:Key="MistKeyboardFocus" TargetType="Control">
+   <Setter Property="Template"><Setter.Value><ControlTemplate>
+    <Border Margin="-1" BorderThickness="2" CornerRadius="4" BorderBrush="{DynamicResource {x:Static SystemColors.HighlightBrushKey}}" IsHitTestVisible="False"/>
+   </ControlTemplate></Setter.Value></Setter>
+  </Style>
+  <Style TargetType="RadioButton">
+   <Setter Property="FocusVisualStyle" Value="{StaticResource MistKeyboardFocus}"/>
+   <Setter Property="Cursor" Value="Hand"/>
+   <Setter Property="Template"><Setter.Value>
+    <ControlTemplate TargetType="RadioButton">
+     <Border Name="Tab" CornerRadius="5" Padding="8" Background="Transparent" TextElement.Foreground="#526666">
+      <ContentPresenter HorizontalAlignment="Center"/>
+     </Border>
+     <ControlTemplate.Triggers>
+      <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Tab" Property="Background" Value="#EFEDFF"/></Trigger>
+      <Trigger Property="IsChecked" Value="True">
+       <Setter TargetName="Tab" Property="Background" Value="#FFFFFF"/>
+       <Setter TargetName="Tab" Property="TextElement.Foreground" Value="#5446AF"/>
+       <Setter Property="FontWeight" Value="DemiBold"/>
+      </Trigger>
+     </ControlTemplate.Triggers>
+    </ControlTemplate>
+   </Setter.Value></Setter>
+  </Style>
+  <Style TargetType="Button">
+   <Setter Property="FocusVisualStyle" Value="{StaticResource MistKeyboardFocus}"/>
+   <Setter Property="Cursor" Value="Hand"/><Setter Property="Height" Value="34"/>
+   <Setter Property="Padding" Value="13,0"/><Setter Property="Background" Value="White"/>
+   <Setter Property="BorderBrush" Value="#D8DFDF"/><Setter Property="Foreground" Value="#203737"/>
+   <Setter Property="Template"><Setter.Value>
+    <ControlTemplate TargetType="Button">
+     <Border Name="Box" CornerRadius="6" Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1">
+      <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+     </Border>
+     <ControlTemplate.Triggers>
+      <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Box" Property="BorderBrush" Value="#826DE2"/></Trigger>
+      <Trigger Property="IsPressed" Value="True"><Setter Property="Opacity" Value="0.7"/></Trigger>
+      <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.5"/></Trigger>
+     </ControlTemplate.Triggers>
+    </ControlTemplate>
+   </Setter.Value></Setter>
+  </Style>
+  <Style TargetType="Path">
+   <Setter Property="Stroke" Value="{Binding RelativeSource={RelativeSource Self},Path=(TextElement.Foreground)}"/>
+   <Setter Property="StrokeThickness" Value="1.65"/><Setter Property="Stretch" Value="Uniform"/>
+   <Setter Property="StrokeStartLineCap" Value="Round"/><Setter Property="StrokeEndLineCap" Value="Round"/>
+   <Setter Property="StrokeLineJoin" Value="Round"/><Setter Property="Width" Value="16"/>
+   <Setter Property="Height" Value="16"/><Setter Property="Margin" Value="0,0,8,0"/>
+  </Style>
+  <Style TargetType="CheckBox"><Setter Property="Foreground" Value="#282945"/><Setter Property="VerticalContentAlignment" Value="Center"/><Setter Property="Cursor" Value="Hand"/></Style>
+  <Style TargetType="ComboBox"><Setter Property="Height" Value="30"/><Setter Property="VerticalContentAlignment" Value="Center"/><Setter Property="Padding" Value="8,0"/></Style>
+  <Style TargetType="Slider">
+   <Setter Property="FocusVisualStyle" Value="{StaticResource MistKeyboardFocus}"/>
+   <Setter Property="Minimum" Value="0"/><Setter Property="Maximum" Value="100"/><Setter Property="IsSnapToTickEnabled" Value="True"/>
+   <Setter Property="IsMoveToPointEnabled" Value="True"/><Setter Property="Margin" Value="0,8,0,13"/>
+   <Setter Property="Template"><Setter.Value>
+    <ControlTemplate TargetType="Slider">
+     <Track Name="PART_Track" Height="16">
+      <Track.DecreaseRepeatButton><RepeatButton Command="Slider.DecreaseLarge">
+       <RepeatButton.Template><ControlTemplate><Border Height="4" CornerRadius="2" Background="#6F62DD"/></ControlTemplate></RepeatButton.Template>
+      </RepeatButton></Track.DecreaseRepeatButton>
+      <Track.Thumb><Thumb Width="16" Cursor="Hand"><Thumb.Template><ControlTemplate><Ellipse Fill="White" StrokeThickness="3" Stroke="#6F62DD"/></ControlTemplate></Thumb.Template></Thumb></Track.Thumb>
+      <Track.IncreaseRepeatButton><RepeatButton Command="Slider.IncreaseLarge">
+       <RepeatButton.Template><ControlTemplate><Border Height="4" CornerRadius="2" Background="#CDD0E7"/></ControlTemplate></RepeatButton.Template>
+      </RepeatButton></Track.IncreaseRepeatButton>
+     </Track>
+    </ControlTemplate>
+   </Setter.Value></Setter>
+  </Style>
+  <Style x:Key="Amount" TargetType="TextBlock"><Setter Property="Foreground" Value="#5446AF"/><Setter Property="FontWeight" Value="DemiBold"/><Setter Property="HorizontalAlignment" Value="Right"/></Style>
+  <Style x:Key="Section" TargetType="TextBlock"><Setter Property="FontSize" Value="15"/><Setter Property="FontWeight" Value="DemiBold"/></Style>
+ </Window.Resources>
+ <Grid Name="Canvas" Background="#F4F4FB">
+  <Grid.RowDefinitions><RowDefinition Height="68"/><RowDefinition/><RowDefinition Height="74"/></Grid.RowDefinitions>
+  <Border Background="White" BorderBrush="#E0E5E5" BorderThickness="0,0,0,1" Padding="24,0">
+   <DockPanel LastChildFill="False" VerticalAlignment="Center">
+    <Image Name="Mark" Width="34" Height="34"/>
+    <TextBlock Text="Mist" FontFamily="Segoe UI" FontWeight="Bold" FontSize="23" Margin="10,0" VerticalAlignment="Center"/>
+    <TextBlock Text="夜航    /    桌面外观" FontSize="15" Foreground="#566668" VerticalAlignment="Center"/>
+    <Button Name="Open" DockPanel.Dock="Right" ToolTip="通过本机调试端口启动桌面客户端">
+     <StackPanel Orientation="Horizontal"><Path Data="M15 3h6v6 M10 14 21 3 M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><TextBlock Text="启动 ChatGPT"/></StackPanel>
+    </Button>
+   </DockPanel>
+  </Border>
+  <Grid Grid.Row="1">
+   <Grid.ColumnDefinitions><ColumnDefinition Width="336"/><ColumnDefinition/></Grid.ColumnDefinitions>
+   <Grid Grid.Column="1" Background="#192137" TextElement.Foreground="#EFF3FF"><Grid Margin="22,18,22,14">
+    <Grid.RowDefinitions><RowDefinition Height="38"/><RowDefinition/><RowDefinition Height="48"/><RowDefinition Height="52"/><RowDefinition Height="54"/></Grid.RowDefinitions>
+    <TextBlock Name="PreviewLabel" Text="布局示意" Style="{StaticResource Section}" VerticalAlignment="Center" Margin="0,0,0,9"/>
+    <StackPanel Name="PreviewOptions" Orientation="Horizontal" Margin="101,0,0,0" HorizontalAlignment="Left" VerticalAlignment="Top">
+     <ComboBox Name="Aspect" Width="120" Height="28" SelectedIndex="0" ToolTip="仅调整布局示意，不改变实际窗口或实际裁切尺寸"><ComboBoxItem>1182 × 847</ComboBoxItem><ComboBoxItem>1280 × 800</ComboBoxItem><ComboBoxItem>1440 × 810</ComboBoxItem><ComboBoxItem>1920 × 1080</ComboBoxItem><ComboBoxItem Name="Matched" Visibility="Collapsed"/></ComboBox>
+     <ComboBox Name="Scene" Margin="8,0" Width="90" Height="28" SelectedIndex="0"><ComboBoxItem>新对话</ComboBoxItem><ComboBoxItem>会话中</ComboBoxItem><ComboBoxItem>菜单与弹窗</ComboBoxItem></ComboBox>
+     <Button Name="Match" Height="28" Padding="8,0" Content="匹配窗口" ToolTip="优先使用已连接客户端的画布、侧栏、菜单和工具栏尺寸"/>
+    </StackPanel>
+    <Button Name="Light" Padding="6,0" HorizontalAlignment="Right" VerticalAlignment="Top" Height="28" ToolTip="切换预览明暗，实际跟随客户端">
+     <StackPanel Orientation="Horizontal"><Path Data="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/><TextBlock Name="LightLabel" Text="深色预览" FontSize="12"/></StackPanel>
+    </Button>
+    <Viewbox Name="ModelView" Grid.Row="1" Stretch="Uniform">
+     <Grid Name="Preview" Width="1182" Height="847" ClipToBounds="True" Background="#18191B" TextElement.Foreground="White" TextElement.FontSize="16" Cursor="SizeAll" Focusable="True" ToolTip="拖动图片 · 滚轮缩放 · 双击复位">
+
+      <Grid Name="Shell" Margin="0,36,0,0" ClipToBounds="True">
+       <Grid.ColumnDefinitions><ColumnDefinition Width="259"/><ColumnDefinition/></Grid.ColumnDefinitions>
+       <Border Name="Wall" Grid.Column="1"/>
+       <Border Name="SideBase"/><Border Name="SidePic"/><Border Name="SideBlur"/><Border Name="SideTint"/>
+       <Border Name="SideLine" BorderBrush="#66ACB9B9" BorderThickness="0,0,1,0"/>
+       <StackPanel Name="SideList" Margin="14,14,14,0">
+        <TextBlock Text="ChatGPT   ﹀" FontSize="20" FontWeight="DemiBold" Margin="8,0,0,22"/>
+        <Border Background="#20BBBBBB" CornerRadius="10" Padding="12,9"><TextBlock Text="＋    新聊天"/></Border>
+        <TextBlock Text="◎    搜索" Margin="12,16"/><TextBlock Text="◇    资料空间" Margin="12,0,12,16"/><TextBlock Text="⊞    插件" Margin="12,0,12,32"/>
+        <TextBlock Text="最近" Opacity=".68" Margin="12,0,0,10"/>
+        <Border Name="Selected" CornerRadius="8" BorderThickness="3,0,0,0" Padding="9,10"><TextBlock Text="旅行灵感"/></Border>
+        <TextBlock Text="周末计划" Margin="12,12"/><TextBlock Text="读书笔记" Margin="12,0"/>
+       </StackPanel>
+       <Border Name="Tint" Grid.Column="1"/>
+       <Border Grid.Column="1" Width="17" HorizontalAlignment="Left" Name="Depth"><Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="1,0"><GradientStop Color="#23000000" Offset="0"/><GradientStop Color="#00000000" Offset="1"/></LinearGradientBrush></Border.Background></Border>
+       <Grid Name="ToolbarPreview" Grid.Column="1" VerticalAlignment="Top" Height="46" ClipToBounds="True">
+        <Border Name="HeaderBlur"/><Border Name="HeaderTint" BorderThickness="0,0,0,1"/>
+        <Border Name="Modes" VerticalAlignment="Center" HorizontalAlignment="Center" CornerRadius="20" Padding="3" BorderThickness="1" BorderBrush="#50888888">
+         <UniformGrid Columns="2" Width="202" Height="33"><Border Background="#40888888" CornerRadius="17"><TextBlock Text="聊天" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border><TextBlock Text="工作" HorizontalAlignment="Center" VerticalAlignment="Center"/></UniformGrid>
+        </Border>
+        <TextBlock Name="ChatTitle" Text="旅行灵感" Margin="20,0" VerticalAlignment="Center"/>
+        <TextBlock Text="···" HorizontalAlignment="Right" Margin="24,0" FontSize="25"/>
+       </Grid>
+       <Grid Grid.Column="1" Margin="32,57,32,36">
+        <TextBlock Name="Greeting" Text="我们要做什么？" FontSize="30" FontWeight="DemiBold" VerticalAlignment="Center" HorizontalAlignment="Center" Margin="0,0,0,245"/>
+        <StackPanel Name="Conversation" MaxWidth="660" VerticalAlignment="Center" Margin="0,0,0,90">
+         <Border Name="Bubble" HorizontalAlignment="Right" Padding="18,13"><TextBlock Text="周末去哪里看日落？"/></Border>
+         <Border Name="Reply" CornerRadius="8" Margin="0,22,0,0" Padding="12"><TextBlock Text="去湖边吧。傍晚的光会落在水面上。" TextWrapping="Wrap"/></Border>
+         <Border Name="ReplyOptionExample" HorizontalAlignment="Left" Margin="0,10,0,0" Padding="12,8" IsHitTestVisible="False"><TextBlock Text="◉  查看湖边路线" TextWrapping="Wrap"/></Border>
+         <Border Name="ReplyFileExample" HorizontalAlignment="Left" Margin="0,8,0,0" Padding="12,8" IsHitTestVisible="False"><TextBlock Text="◇  湖边路线.pdf" TextWrapping="Wrap"/></Border>
+        </StackPanel>
+        <Grid Name="OverlayExample" Visibility="Collapsed" IsHitTestVisible="False">
+         <Border Name="OverlayExampleScrim"/>
+         <Border Name="OverlayExampleDialog" HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="385" CornerRadius="14" Padding="20,16" BorderThickness="1" BorderBrush="#50888888">
+          <StackPanel><TextBlock Text="普通弹窗 · 示意" FontSize="18" FontWeight="DemiBold"/><TextBlock Text="正文内容和按钮由客户端绘制。" Margin="0,8,0,0" Opacity=".84" TextWrapping="Wrap"/></StackPanel>
+         </Border>
+         <Border Name="OverlayExampleMenu" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="12,14,10,0" CornerRadius="10" Padding="14,12" BorderThickness="1" BorderBrush="#50888888">
+          <StackPanel><TextBlock Text="菜单 · 示意"/><TextBlock Name="OverlayExampleState" Margin="0,7,0,0" Opacity=".72"/></StackPanel>
+         </Border>
+        </Grid>
+        <Grid Name="InputRow" MaxWidth="670" Height="68" VerticalAlignment="Center">
+         <Border Name="InputBlur"/><Border Name="Composer" Padding="18,10" BorderBrush="#509CA7A7" BorderThickness="1"><DockPanel VerticalAlignment="Center"><TextBlock Text="高      ◎      ↑" DockPanel.Dock="Right"/><TextBlock Text="＋    询问任何问题" Opacity=".85"/></DockPanel></Border>
+        </Grid>
+       </Grid>
+      </Grid>
+      <Border Name="MenuBand" Height="36" VerticalAlignment="Top" Padding="14,0"><DockPanel VerticalAlignment="Center" TextElement.FontSize="14"><TextBlock DockPanel.Dock="Right" Text="─       □       ×"/><TextBlock Text="◫     ‹     ›      文件     编辑     视图     帮助"/></DockPanel></Border>
+     </Grid>
+    </Viewbox>
+    <Border Name="LiveArea" Grid.Row="1" Background="#192137" Visibility="Collapsed"/>
+    <Grid Name="ZoomControls" Grid.Row="2" VerticalAlignment="Center">
+     <Grid.ColumnDefinitions>
+      <ColumnDefinition Width="Auto"/><ColumnDefinition Width="32"/><ColumnDefinition/>
+      <ColumnDefinition Width="32"/><ColumnDefinition Width="62"/><ColumnDefinition Width="32"/>
+     </Grid.ColumnDefinitions>
+     <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,14,0">
+      <Path Stroke="#C3BCFF" Data="M12 2v20 M15 19l-3 3-3-3 M19 9l3 3-3 3 M2 12h20 M5 9l-3 3 3 3 M9 5l3-3 3 3"/>
+      <TextBlock Text="主图缩放" Foreground="#EFF3FF"/>
+     </StackPanel>
+     <Button Grid.Column="1" Name="Smaller" Height="30" Padding="0" ToolTip="缩小 5%">
+      <Viewbox Width="16" Height="16"><Canvas Width="24" Height="24"><Path Width="Auto" Height="Auto" Stretch="None" Margin="0" Data="M5 12h14" StrokeThickness="2.5"/></Canvas></Viewbox>
+     </Button>
+     <Slider Grid.Column="2" Margin="10,0" VerticalAlignment="Center" Minimum="100" Maximum="500" SmallChange="1" LargeChange="10" Name="Zoom" AutomationProperties.Name="照片缩放比例" ToolTip="照片缩放比例"/>
+     <Button Grid.Column="3" Name="Larger" Height="30" Padding="0" ToolTip="放大 5%">
+      <Path Margin="0" Width="12" Height="12" Data="M5 12h14 M12 5v14"/>
+     </Button>
+     <TextBlock Grid.Column="4" Name="ZoomValue" Foreground="#CED4FF" Style="{StaticResource Amount}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+     <Button Grid.Column="5" Name="Recenter" Height="30" Padding="0" ToolTip="缩放恢复 100% 并居中">
+      <Path Margin="0" Data="M3 7V5a2 2 0 0 1 2-2h2 M17 3h2a2 2 0 0 1 2 2v2 M21 17v2a2 2 0 0 1-2 2h-2 M7 21H5a2 2 0 0 1-2-2v-2"/>
+     </Button>
+    </Grid>
+    <DockPanel Name="ImageControls" Grid.Row="3" VerticalAlignment="Center">
+     <Button Name="Pick" DockPanel.Dock="Left">
+      <StackPanel Orientation="Horizontal"><Path Data="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2"/><TextBlock Text="选择背景图"/></StackPanel>
+     </Button>
+     <TextBlock Name="FileLabel" Text="Windows 系统壁纸" VerticalAlignment="Center" Margin="12,0" Foreground="#CFD5E8" TextTrimming="CharacterEllipsis"/>
+    </DockPanel>
+    <StackPanel Name="StartupControls" Grid.Row="4" VerticalAlignment="Center">
+     <CheckBox Name="Start" Foreground="White" Content="登录 Windows 后自动恢复背景（托盘助手）"/>
+     <CheckBox Name="OpenOnLogin" Foreground="White" Margin="0,8,0,0" Content="登录时一起启动 ChatGPT" IsEnabled="{Binding ElementName=Start,Path=IsChecked}"/>
+    </StackPanel>
+   </Grid></Grid>
+   <Border Name="EditPanel" Grid.Column="0" Background="#F7F7FC" TextElement.Foreground="#202644" BorderBrush="#DEE6E6" BorderThickness="1,0,0,0">
+    <DockPanel>
+     <Border DockPanel.Dock="Top" Margin="20,17,20,0" CornerRadius="7" Background="#E7E6F4" Padding="3">
+      <UniformGrid Rows="1">
+       <RadioButton Name="PhotosTab" Content="壁纸" IsChecked="True"/>
+       <RadioButton Name="PanelTab" Content="侧栏"/>
+       <RadioButton Name="GlassTab" Content="外观"/>
+      </UniformGrid>
+     </Border>
+     <Grid>
+     <ScrollViewer VerticalScrollBarVisibility="Auto" Visibility="{Binding ElementName=PhotosTab,Path=IsChecked,Converter={StaticResource VisibleWhen}}">
+      <StackPanel Margin="22,17,22,14">
+      <StackPanel Orientation="Horizontal" Margin="0,0,0,13">
+       <Path Stroke="#6F62DD" Data="M5 3H19A2 2 0 0 1 21 5V19A2 2 0 0 1 19 21H5A2 2 0 0 1 3 19V5A2 2 0 0 1 5 3 M7 9A2 2 0 1 0 11 9A2 2 0 1 0 7 9 M21 15l-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/>
+       <TextBlock Text="聊天背景" Style="{StaticResource Section}"/>
+      </StackPanel>
+      <UniformGrid Rows="1" Margin="0,0,0,14">
+       <ComboBox Name="Fit" Margin="0,0,5,0" ToolTip="图片适配方式"><ComboBoxItem>先裁切再拉伸</ComboBoxItem><ComboBoxItem>完整显示并补满</ComboBoxItem><ComboBoxItem>直接拉伸</ComboBoxItem></ComboBox>
+       <ComboBox Name="Position" Margin="5,0,0,0" ToolTip="图片水平对齐"><ComboBoxItem>靠左</ComboBoxItem><ComboBoxItem>居中</ComboBoxItem><ComboBoxItem>靠右</ComboBoxItem></ComboBox>
+      </UniformGrid>
+      <Grid><TextBlock Text="主区遮罩"/><TextBlock Name="VeilValue" Style="{StaticResource Amount}"/></Grid>
+      <Slider Name="Veil" AutomationProperties.Name="壁纸遮罩不透明度"/>
+      <TextBlock Text="聊天与工作按钮保留客户端原有位置。" TextWrapping="Wrap" Margin="0,12"/>
+      <TextBlock Text="拖图片调位置，滚轮缩放，双击复位。点击「试用」查看实际效果；点击「取消试用」恢复。刷新时自动用主图铺满窗口。" TextWrapping="Wrap" LineHeight="23" Foreground="#626882" Margin="0,14"/>
+      </StackPanel></ScrollViewer>
+      <ScrollViewer VerticalScrollBarVisibility="Auto" Visibility="{Binding ElementName=PanelTab,Path=IsChecked,Converter={StaticResource VisibleWhen}}">
+      <StackPanel Margin="22,12,22,14">
+      <Grid><TextBlock Text="模拟侧栏宽度"/><TextBlock Name="WidthValue" Style="{StaticResource Amount}"/></Grid>
+      <Slider Name="SideWidth" AutomationProperties.Name="侧栏宽度" Minimum="0" Maximum="840"/>
+      <TextBlock Text="仅供预览。实际宽度请在 ChatGPT 中拖动原生分隔条。" TextWrapping="Wrap" Foreground="#626882" Margin="0,0,0,10"/>
+      <Border Height="1" Background="#E3E9E8" Margin="0,2,0,16"/>
+      <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+       <Path Stroke="#6F62DD" Data="M5 3H19A2 2 0 0 1 21 5V19A2 2 0 0 1 19 21H5A2 2 0 0 1 3 19V5A2 2 0 0 1 5 3 M9 3V21"/>
+       <TextBlock Text="侧边栏" Style="{StaticResource Section}"/>
+      </StackPanel>
+      <DockPanel Margin="0,0,0,14">
+       <Button DockPanel.Dock="Right" Name="PickSide" Margin="8,0,0,0" Height="30" Content="单独选图"/>
+       <ComboBox Name="Mode"><ComboBoxItem>使用主图，独立裁切</ComboBoxItem><ComboBoxItem>独立图片</ComboBoxItem><ComboBoxItem>纯色背景</ComboBoxItem></ComboBox>
+      </DockPanel>
+      <Grid Name="SideTools" Margin="0,0,0,12" Visibility="Collapsed">
+       <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="50"/><ColumnDefinition Width="30"/>
+       </Grid.ColumnDefinitions>
+       <TextBlock Text="侧栏缩放" VerticalAlignment="Center"/>
+       <Slider Grid.Column="1" Name="SideZoom" AutomationProperties.Name="侧栏图片缩放比例" VerticalAlignment="Center" Margin="10,0,0,0" Minimum="100" Maximum="500" SmallChange="1" LargeChange="10" ToolTip="侧栏图片缩放比例"/>
+       <TextBlock Grid.Column="2" Name="SideZoomValue" Style="{StaticResource Amount}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+       <Button Grid.Column="3" Name="SideRecenter" Height="28" Padding="0" ToolTip="侧栏图片恢复 100% 并居中">
+        <Path Margin="0" Data="M3 7V5a2 2 0 0 1 2-2h2 M17 3h2a2 2 0 0 1 2 2v2 M21 17v2a2 2 0 0 1-2 2h-2 M7 21H5a2 2 0 0 1-2-2v-2"/>
+       </Button>
+      </Grid>
+      <Grid><TextBlock Text="侧栏遮罩"/><TextBlock Name="SideValue" Style="{StaticResource Amount}"/></Grid>
+      <Slider Name="Side" AutomationProperties.Name="侧栏遮罩不透明度"/>
+      <DockPanel Margin="0,0,0,14">
+       <StackPanel DockPanel.Dock="Right" Name="Colors" Orientation="Horizontal"/>
+       <CheckBox Name="Highlight" Content="当前会话高亮" VerticalAlignment="Center"/>
+      </DockPanel>
+      <StackPanel Orientation="Horizontal">
+       <CheckBox Name="Hover" Content="悬停高亮" Margin="0,0,24,0"/>
+       <CheckBox Name="Divider" Content="分隔线"/>
+      </StackPanel>
+      </StackPanel>
+     </ScrollViewer>
+     <ScrollViewer VerticalScrollBarVisibility="Auto" Visibility="{Binding ElementName=GlassTab,Path=IsChecked,Converter={StaticResource VisibleWhen}}">
+      <StackPanel Margin="22,18,22,14">
+       <TextBlock Text="磨砂玻璃" Style="{StaticResource Section}" Margin="0,0,0,14"/>
+       <UniformGrid Columns="2" Margin="0,0,0,20">
+        <CheckBox Name="TopGlass" Content="顶栏轻磨砂" ToolTip="沿用主图遮罩，模糊上限 6 px"/>
+        <CheckBox Name="InputGlass" Content="聊天输入框" ToolTip="作用于新聊天、工作和会话中的输入框"/>
+       </UniformGrid>
+       <Grid><TextBlock Text="模糊半径"/><TextBlock Name="BlurValue" Style="{StaticResource Amount}"/></Grid>
+       <Slider Name="Blur" AutomationProperties.Name="模糊半径" Maximum="40"/>
+       <Grid><TextBlock Text="输入框不透明度"/><TextBlock Name="GlassOpacityValue" Style="{StaticResource Amount}"/></Grid>
+       <Slider Name="GlassOpacity" AutomationProperties.Name="输入框不透明度"/>
+       <Border Height="1" Background="#E3E9E8" Margin="0,5,0,16"/>
+       <CheckBox Name="GlobalSurfaces" Content="全局界面配色" Margin="0,0,0,8" ToolTip="给主窗口里的页面和辅助界面分层配色，不影响下面的回复设置。"/>
+       <StackPanel Margin="16,0,0,12" IsEnabled="{Binding ElementName=GlobalSurfaces,Path=IsChecked}">
+        <CheckBox Name="CatalogSurfaces" Content="插件与资料空间顶栏、卡片" Margin="0,0,0,6"/>
+        <CheckBox Name="OverlaySurfaces" Content="菜单、提示与普通弹窗配色" ToolTip="不改文件预览内容、登录、付款和安全确认。"/>
+       </StackPanel>
+       <CheckBox Name="SideGlass" Content="左侧栏磨砂" Margin="0,0,0,12" ToolTip="对连通主图和独立侧栏图生效。"/>
+       <Grid><TextBlock Text="侧栏模糊半径"/><TextBlock Name="SideBlurRadiusValue" Style="{StaticResource Amount}"/></Grid>
+       <Slider Name="SideBlurRadius" AutomationProperties.Name="侧栏模糊半径" Maximum="40"/>
+       <Grid><TextBlock Text="侧栏玻璃不透明度"/><TextBlock Name="SideGlassOpacityValue" Style="{StaticResource Amount}"/></Grid>
+       <Slider Name="SideGlassOpacity" AutomationProperties.Name="侧栏玻璃不透明度"/>
+       <Border Height="1" Background="#E3E9E8" Margin="0,5,0,16"/>
+       <TextBlock Text="消息与输入框" Style="{StaticResource Section}" Margin="0,0,0,12"/>
+       <Grid><TextBlock Text="回复底色"/><TextBlock Name="ReadingValue" Style="{StaticResource Amount}"/></Grid>
+       <Slider Name="Reading" AutomationProperties.Name="回复底色不透明度"/>
+       <WrapPanel Margin="0,0,0,8">
+        <CheckBox Name="ReplyOptionCards" Content="选项卡片沿用底色" Margin="0,0,18,6"/>
+        <CheckBox Name="ReplyFileCards" Content="文件与链接卡片沿用底色" Margin="0,0,0,6"/>
+       </WrapPanel>
+       <TextBlock Text="0% 保留客户端原色。开启卡片选项后，回复文字和卡片共用底色强度。系统减少透明效果时使用不透明底色。" Foreground="#626882" TextWrapping="Wrap" Margin="0,0,0,14"/>
+       <CheckBox Name="TintBubble" Content="我的气泡着色" Margin="0,0,0,10"/>
+       <TextBlock Text="我的气泡颜色" Margin="0,0,0,5"/>
+       <ComboBox Name="OutgoingAccent" AutomationProperties.Name="我的气泡颜色" Margin="0,0,0,10">
+        <ComboBoxItem Content="跟随侧栏强调色"/>
+        <ComboBoxItem Content="薄荷绿"/>
+        <ComboBoxItem Content="晴空蓝"/>
+        <ComboBoxItem Content="琥珀橙"/>
+        <ComboBoxItem Content="玫瑰粉"/>
+       </ComboBox>
+       <Grid><TextBlock Text="我的气泡颜色浓度"/><TextBlock Name="OutgoingStrengthValue" Style="{StaticResource Amount}"/></Grid>
+       <Slider Name="OutgoingStrength" AutomationProperties.Name="我的气泡颜色浓度" ToolTip="0% 只用底色，100% 使用纯强调色。"/>
+       <Grid><TextBlock Text="气泡、卡片与输入框圆角"/><TextBlock Name="RadiusValue" Style="{StaticResource Amount}"/></Grid>
+       <Slider Name="Radius" AutomationProperties.Name="气泡、卡片与输入框圆角" Maximum="28"/>
+      </StackPanel>
+     </ScrollViewer>
+     </Grid>
+    </DockPanel>
+   </Border>
+  </Grid>
+  <Border Grid.Row="2" Background="White" BorderThickness="0,1,0,0" BorderBrush="#DCE4E3" Padding="24,0">
+   <DockPanel VerticalAlignment="Center">
+    <Button Name="Apply" DockPanel.Dock="Right" Height="38" Width="128" FontWeight="DemiBold" Background="#5147BF" BorderBrush="#5147BF" Foreground="White">
+     <StackPanel Orientation="Horizontal"><Path Data="M20 6 9 17l-5-5"/><TextBlock Text="保存并应用"/></StackPanel>
+    </Button>
+    <Button Name="TryLive" DockPanel.Dock="Right" Margin="0,0,12,0" Height="38" Content="试用" ToolTip="在已连接的 ChatGPT 中试用当前设置，不写入磁盘。点“取消试用”恢复原样式，或点“保存并应用”保留。试用中不能编辑设置。"/>
+    <Button Name="Reset" DockPanel.Dock="Right" Margin="0,0,12,0" Height="38">
+     <StackPanel Orientation="Horizontal"><Path Data="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8 M3 3v5h5"/><TextBlock Text="还原并停用"/></StackPanel>
+    </Button>
+    <Ellipse Name="Dot" Width="8" Height="8" Fill="#839392" Margin="0,0,9,0"/>
+    <TextBlock Name="Status" Foreground="#415659" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,10,0"/>
+   </DockPanel>
+  </Border>
+ </Grid>
+</Window>

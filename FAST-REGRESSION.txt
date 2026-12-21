@@ -1,0 +1,171 @@
+=== Catalog-Header ===
+PASS four DPI: Plugins and Library sharp aligned pixels, stable scroll/missing search, controls, native dark artwork, share/file guards and undo
+=== Compact-Dot ===
+PASS 24 compact Dot matrices plus Quick Chat, inactive clone, approval, regular chat and Work protection
+=== Cross-Surfaces ===
+PASS sticky plugin header when search is hidden, anchored More portal, guarded menu, global toggle and rollback
+PASS attachment upload→ready→expanded at three sizes; wallpaper pixels, thumbnail paint, send, draft and rollback
+=== Dot-Conversations ===
+{"case": "edge decor neutral with GlobalSurfaces and InputGlass off", "before": [238, 24, 35], "after": [225, 232, 233], "focus": "prompt-textarea", "scrollTop": 65}
+{"case": "outgoing accent independent of incoming Reading", "out": "color(srgb 0.14004 0.222126 0.318882 / 0.883)"}
+{"case": "incoming Dot, plain ChatGPT assistant, compact incoming plate follow Reading", "colors": {"incoming-bubble": "color(srgb 0.0941176 0.0980392 0.105882 / 0.64)", "assistant-bubble": "color(srgb 0.0941176 0.0980392 0.105882 / 0.64)", "compact-bubble": "color(srgb 0.0941176 0.0980392 0.105882 / 0.64)"}}
+{"case": "remount and native control hit tests verified", "clicks": {"header-action": 1, "send": 1}}
+{"case": "clear restores native decor and all message backgrounds"}
+{"case": "Dot tint independent from Work dock markers"}
+{"case": "forced colors opt out"}
+=== Dot-Dock-Focus ===
+PASS separate Dot portal fade and bottom border; glass targets exact frame; control and child rects unchanged
+PASS close-file reflow is limited to stale native plain width, attachment controls and draft preserved
+PASS reopening and cancellation return all adjusted plates and fitting to native
+=== Dot-History ===
+PASS all 242 Dot rows, lazy first text, role changes, rich card insertion/removal and rollback
+=== Dot-Perf ===
+PASS 750 synthetic messages, no full bubble scan for 75 text-only mutations, structural rich mutation reclassifies, clear leaves 0 markers
+Observation (not device/profile benchmark): {'status': 'ok', 'initialRows': 750, 'initialScans': 1, 'onText': 0, 'richScans': 1, 'richFollowed': True, 'applyMs': 49.09999999997672, 'clear': 0}
+=== Embedded ===
+PASS client dimensions and edge pixels, scale 1
+PASS client dimensions and edge pixels, scale 1.25
+PASS client dimensions and edge pixels, scale 1.5
+PASS client dimensions and edge pixels, scale 2
+verified embedded resources 321024
+=== File-2170 ===
+CONFIRMED 2.1.7.0 live-shaped outer card remains at native 8% (message-list, dark, 1)
+CONFIRMED 2.1.7.0 live-shaped outer card remains at native 8% (virtualized-list, dark, 1)
+CONFIRMED 2.1.7.0 live-shaped outer card remains at native 8% (dot-pane-sibling, dark, 1)
+CONFIRMED 2.1.7.0 live-shaped outer card remains at native 8% (message-list, light, 1.25)
+CONFIRMED 2.1.7.0 live-shaped outer card remains at native 8% (virtualized-list, light, 1.25)
+CONFIRMED 2.1.7.0 live-shaped outer card remains at native 8% (dot-pane-sibling, light, 1.25)
+CONFIRMED 2.1.7.0 live-shaped outer card remains at native 8% (message-list, dark, 1.5)
+CONFIRMED 2.1.7.0 live-shaped outer card remains at native 8% (virtualized-list, dark, 1.5)
+CONFIRMED 2.1.7.0 live-shaped outer card remains at native 8% (dot-pane-sibling, dark, 1.5)
+=== File-2171 ===
+PASS measured outer-card pixels, untouched child/preview, controls and undo (message-list, dark, 1, RGB=(59, 47, 40))
+PASS measured outer-card pixels, untouched child/preview, controls and undo (virtualized-list, dark, 1, RGB=(59, 47, 40))
+PASS measured outer-card pixels, untouched child/preview, controls and undo (dot-pane-sibling, dark, 1, RGB=(59, 47, 40))
+PASS measured outer-card pixels, untouched child/preview, controls and undo (message-list, light, 1.25, RGB=(237, 224, 216))
+PASS measured outer-card pixels, untouched child/preview, controls and undo (virtualized-list, light, 1.25, RGB=(237, 224, 216))
+PASS measured outer-card pixels, untouched child/preview, controls and undo (dot-pane-sibling, light, 1.25, RGB=(237, 224, 216))
+PASS measured outer-card pixels, untouched child/preview, controls and undo (message-list, dark, 1.5, RGB=(59, 47, 40))
+PASS measured outer-card pixels, untouched child/preview, controls and undo (virtualized-list, dark, 1.5, RGB=(59, 47, 40))
+PASS measured outer-card pixels, untouched child/preview, controls and undo (dot-pane-sibling, dark, 1.5, RGB=(59, 47, 40))
+=== File-Dock ===
+PASS live binary preview wallpaper pixels in both panes; focus, draft and Open preserved
+PASS actual split shell and both wallpaper panes survive modal masking; native attributes untouched
+PASS split resizing and closing; underlying wall and composer preserved
+PASS wallpaper-only switch, inline important backdrop restored, editor and iframe untouched
+PASS authentication shell not changed
+=== Footer-Pixels ===
+PASS 16 paint combinations × initial/remounted: measured wallpaper outside the composer, no purple; preserves focus, rects and mask
+PASS unknown full-width paint triggers warning, stays native; approval stays unchanged
+PASS alternate compact composer topology and reply-chain paint protection
+PASS adjacent Work agent preview fade and solid bands; stop, geometry, foreign lookalike and undo preserved
+=== Global-Parity ===
+PASS settings need no composer, work missing composer still reported
+PASS decorative backing hairline, floating sidebar width, selected thread, browser framing
+PASS respects reduced transparency dynamically without false composer errors
+PASS recycled dialog switches back to native when marked checkout
+PASS focused composer geometry updates on focus-only changes
+=== Global ===
+PASS 30 named page fixtures: light/dark, geometry, hit targets and undo
+PASS installed semantic shell hooks and root page replacement
+PASS scrim, dialog, menu, tooltip, and reversible off switch
+PASS guarded app portal, untouched checkout and system high contrast
+PASS protects editor, iframe, permission UI and message content
+=== Layout ===
+PASS 11 native control rectangles across 5 splitter positions
+PASS toolbar right group identical pixels; opaque conversation shell and pseudo-layer
+PASS live resize vs fresh apply: byte-identical wallpaper in all 3 fit modes
+PASS remount, resize, multiple surfaces, extreme pan, all fit modes, restore
+=== Legacy-Layout ===
+PASS full document reload with startup wallpaper
+PASS field variant 0 then root removed
+PASS field variant 1 then root removed
+PASS field variant 2 then root removed
+PASS nested chrome, preserved dialog and SPA loading state
+PASS restart overlay over existing editor
+PASS native header shadow and full-width composer gradient cleanup
+PASS monitor changes at fixed viewport, canvas tracks 4 pixel ratios
+PASS 8 reset cycles, typing and control hit tests
+PASS stable focus and draft across status checks
+PASS detach reload
+PASS startup cleanup after invalid wallpaper
+=== Live-Fade-Owners ===
+PASS same composer in closed -> actual open reply -> closed host, protections and undo
+PASS native inert portal outside root paints only in active known Dot lane, undo restores
+PASS matching pane edges: bottom painter reparented outside composer, undo restores paint
+PASS restores exact inline-priority native paint on cancel
+PASS 24 live-layout checks: both flanks across both edges, no outer blur, centered paint, redraw/undo, controls intact
+=== Mask-2173 ===
+CONFIRMED 2173 popup restores native outgoing, reply, option and file paints
+PASS shared masked bubbles at 1x dark
+CONFIRMED 2173 popup restores native outgoing, reply, option and file paints
+PASS shared masked bubbles at 1.25x light
+=== Mask-2176 ===
+PASS native Popcorn right-click variant preserves reply, own, option and file colours
+PASS shared masked bubbles at 1x dark
+PASS native Popcorn right-click variant preserves reply, own, option and file colours
+PASS shared masked bubbles at 1.25x light
+=== Match ===
+PASS omitted toolbar, competing candidates, hidden toolbar and delegated live geometry
+=== Mode-2175 ===
+CONFIRMED 2175 misses ordinary Chat/Work text and drops Dot file with unclassified menu
+CONFIRMED 2175 misses ordinary Chat/Work text and drops Dot file with unclassified menu
+=== Mode-2176 ===
+PASS ordinary Chat, Work, Dot and settings text; uncategorized sidebar menu, new turns, no repaint or hidden/security tint at 1 dark
+PASS ordinary Chat, Work, Dot and settings text; uncategorized sidebar menu, new turns, no repaint or hidden/security tint at 1.25 light
+=== Native-2174 ===
+CONFIRMED 2174 native Popcorn variant drops own, reply and file colours
+PASS shared masked bubbles at 1x dark
+CONFIRMED 2174 native Popcorn variant drops own, reply and file colours
+PASS shared masked bubbles at 1.25x light
+=== Popup-2172 ===
+CONFIRMED 2172 right-click alters crop without geometry change: [1200, 820, 220, 0, 62] -> [1200, 820, 0, 0, 62] GlobalSurfaces=True
+CONFIRMED 2172 right-click alters crop without geometry change: [1200, 820, 220, 0, 62] -> [1200, 820, 0, 0, 62] GlobalSurfaces=False
+PASS popup or baseline at scale 1
+CONFIRMED 2172 right-click alters crop without geometry change: [1200, 820, 220, 0, 62] -> [1200, 820, 0, 0, 62] GlobalSurfaces=True
+CONFIRMED 2172 right-click alters crop without geometry change: [1200, 820, 220, 0, 62] -> [1200, 820, 0, 0, 62] GlobalSurfaces=False
+PASS popup or baseline at scale 1.25
+=== Popup-2173 ===
+PASS popup or baseline at scale 1
+PASS popup or baseline at scale 1.25
+=== Preferences-2176 ===
+PASS settings indexed and fallback groups, exact profile and Help ownership, native controls and rollback at 1
+PASS settings indexed and fallback groups, exact profile and Help ownership, native controls and rollback at 1.25
+=== Renderer-Audit ===
+{"case": "legitimate composer, focus, clear", "status": "ok", "picked": [["chat", 84, "visible", "blur(14px) saturate(1.25)"]], "liners": ["prompt-textarea"], "restored": true}
+{"case": "unrelated bottom feedback form is not counted as composer", "status": "noinput", "picked": [], "liners": []}
+{"case": "hidden offscreen composer is not counted as visible", "status": "noinput", "picked": [], "liners": []}
+{"case": "out-of-root opaque cover is detected without removal", "status": "obscured", "picked": [["chat", 84, "visible", "blur(14px) saturate(1.25)"]], "liners": ["prompt-textarea"], "screen": [34, 40, 56], "canvas": [32, 103, 141, 255]}
+{"case": "async clear prevents an outdated decode from reinstalling wallpaper", "cleared": "clean", "late": "skip", "canvas": false}
+{"case": "ready text-only page is not marked loading", "status": "noinput", "picked": [], "liners": []}
+{"case": "generic and named toolbar shadows cleared", "variant": "id=\"bar\" role=\"toolbar\"", "computed": ["rgba(0, 0, 0, 0)", "none", true]}
+{"case": "generic and named toolbar shadows cleared", "variant": "id=\"bar\" data-app-shell-main-titlebar", "computed": ["rgba(0, 0, 0, 0)", "none", true]}
+{"case": "nested inert composer gradient cleared", "computed": ["none", true], "status": "ok", "picked": [["chat", 84, "visible", "blur(14px) saturate(1.25)"]], "liners": ["", "decor", "", "prompt-textarea"]}
+{"case": "hidden composer with real editable not styled", "variant": "visibility:hidden", "status": "noinput", "picked": [], "liners": []}
+{"case": "hidden composer with real editable not styled", "variant": "opacity:0", "status": "noinput", "picked": [], "liners": []}
+{"case": "hidden composer with real editable not styled", "variant": "transform:translateY(120vh)", "status": "noinput", "picked": [], "liners": []}
+{"case": "footer branch with a real control is preserved", "preserved": true}
+{"case": "runtime measurement and inline restoration", "geometry": [1160, 750, 235, 0, 46, 275, 642, 845, 84, 0]}
+=== Renderer ===
+PASS: main wallpaper, shared and independent sidebar frost, crop on resize, switches and cleanup
+=== Shared-2169 ===
+PASS old renderer lacks exact card paints while preserving interactions 1200x800@1 dark
+PASS old renderer lacks exact card paints while preserving interactions 820x710@1.25 dark
+PASS old renderer lacks exact card paints while preserving interactions 1200x800@1.5 light
+=== Shared-2170 ===
+PASS shared interactions and reversible Dot composer paints 1200x800@1 dark
+PASS shared interactions and reversible Dot composer paints 820x710@1.25 dark
+PASS shared interactions and reversible Dot composer paints 1200x800@1.5 light
+=== Startup ===
+{"sameDraft": true, "pixel": [720, 300], "placeholder": [94, 48, 45], "configuredLoading": [95, 48, 46], "state": "loading"}
+=== Thread-Edges ===
+PASS docked edge paint for four glass/global combinations, pixel parity, mask, controls and undo
+PASS no false positive on centered/new-chat composer
+=== Unified-2171 ===
+CONFIRMED 2171 uses fixed opacity for shared cards, independently of Reading
+PASS reply slider or baseline at 1 dark
+CONFIRMED 2171 uses fixed opacity for shared cards, independently of Reading
+PASS reply slider or baseline at 1.25 light
+=== Unified-2172 ===
+PASS reply slider or baseline at 1 dark
+PASS reply slider or baseline at 1.25 light
