@@ -1,0 +1,3 @@
+# Mist
+
+Initializing repository…
