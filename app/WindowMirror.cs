@@ -21,13 +21,18 @@ namespace Mist {
         [DllImport("user32.dll")] static extern bool GetClientRect(IntPtr hwnd,out RectI rect);
         [DllImport("user32.dll")] static extern bool IsIconic(IntPtr hwnd);
         [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr hwnd);
+        [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr hwnd,out uint pid);
         readonly Window window;
         readonly FrameworkElement area;
         readonly IntPtr source;
+        readonly uint sourcePid;
         IntPtr thumbnail;
+        bool lostFired, disposed;
+        Properties lastProps; bool hasLastProps;
         readonly DispatcherTimer timer=new DispatcherTimer {Interval=TimeSpan.FromMilliseconds(200)};
         WindowMirror(Window window,FrameworkElement area,IntPtr source) {
             this.window=window;this.area=area;this.source=source;
+            GetWindowThreadProcessId(source,out sourcePid);
         }
         internal static WindowMirror Open(Window window,FrameworkElement area,Action lost) {
             IntPtr source;
@@ -43,7 +48,7 @@ namespace Mist {
                     try {valid=m.Update();}
                     catch(InvalidOperationException) {}
                     catch(ArgumentException) {}
-                    if(!valid)lost();
+                    if(!valid && !m.lostFired) { m.lostFired=true; m.timer.Stop(); lost(); }
                 };
                 m.timer.Start();
                 opened=true;
@@ -51,7 +56,11 @@ namespace Mist {
             } finally {if(!opened)m.Dispose();}
         }
         bool Update() {
+            if(disposed) return false;
             RectI client;
+            uint pid;
+            // HWNDs are recycled: never mirror a different process's window.
+            if(GetWindowThreadProcessId(source,out pid)==0 || pid!=sourcePid) return false;
             if(IsIconic(source)||!IsWindowVisible(source)||!GetClientRect(source,out client)||client.Right<=0||client.Bottom<=0)return false;
             var target=PresentationSource.FromVisual(window);
             var root=target==null?null:target.RootVisual as UIElement;
@@ -67,9 +76,15 @@ namespace Mist {
             int left=(int)Math.Round(origin.X+(w-width)/2),top=(int)Math.Round(origin.Y+(h-height)/2);
             var props=new Properties {Flags=1|4|8|16,Opacity=255,Visible=1,ClientOnly=1,
                 Destination=new RectI {Left=left,Top=top,Right=left+width,Bottom=top+height}};
+            if(hasLastProps && props.Destination.Left==lastProps.Destination.Left &&
+               props.Destination.Top==lastProps.Destination.Top &&
+               props.Destination.Right==lastProps.Destination.Right &&
+               props.Destination.Bottom==lastProps.Destination.Bottom) return true;
+            lastProps=props; hasLastProps=true;
             return DwmUpdateThumbnailProperties(thumbnail,ref props)==0;
         }
         public void Dispose() {
+            disposed=true;
             timer.Stop();
             if(thumbnail!=IntPtr.Zero){DwmUnregisterThumbnail(thumbnail);thumbnail=IntPtr.Zero;}
         }

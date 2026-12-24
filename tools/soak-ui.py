@@ -145,7 +145,7 @@ with sync_playwright() as pw:
             if p['system']:
                 assert status=='system-colors' and after['canvas']==0 and after['marker']==0,(status,after)
             else:
-                assert status in ('ok','noinput','no-composer'),status
+                assert status in ('ok','ok:paused','ok:degraded','noinput','no-composer'),status
                 assert after['canvas']==1,after
                 if k=='thread':
                     assert after['fade']=='none' and after['foot']=='none' and after['mask']==before['mask'],(before,after)

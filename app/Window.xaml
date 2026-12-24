@@ -54,12 +54,12 @@
    <Setter Property="StrokeLineJoin" Value="Round"/><Setter Property="Width" Value="16"/>
    <Setter Property="Height" Value="16"/><Setter Property="Margin" Value="0,0,8,0"/>
   </Style>
-  <Style TargetType="CheckBox"><Setter Property="Foreground" Value="#282945"/><Setter Property="VerticalContentAlignment" Value="Center"/><Setter Property="Cursor" Value="Hand"/></Style>
-  <Style TargetType="ComboBox"><Setter Property="Height" Value="30"/><Setter Property="VerticalContentAlignment" Value="Center"/><Setter Property="Padding" Value="8,0"/></Style>
+  <Style TargetType="CheckBox"><Setter Property="FocusVisualStyle" Value="{StaticResource MistKeyboardFocus}"/><Setter Property="Foreground" Value="#282945"/><Setter Property="VerticalContentAlignment" Value="Center"/><Setter Property="Cursor" Value="Hand"/></Style>
+  <Style TargetType="ComboBox"><Setter Property="FocusVisualStyle" Value="{StaticResource MistKeyboardFocus}"/><Setter Property="Height" Value="30"/><Setter Property="VerticalContentAlignment" Value="Center"/><Setter Property="Padding" Value="8,0"/></Style>
   <Style TargetType="Slider">
    <Setter Property="FocusVisualStyle" Value="{StaticResource MistKeyboardFocus}"/>
    <Setter Property="Minimum" Value="0"/><Setter Property="Maximum" Value="100"/><Setter Property="IsSnapToTickEnabled" Value="True"/>
-   <Setter Property="IsMoveToPointEnabled" Value="True"/><Setter Property="Margin" Value="0,8,0,13"/>
+   <Setter Property="IsMoveToPointEnabled" Value="True"/><Setter Property="SmallChange" Value="1"/><Setter Property="LargeChange" Value="10"/><Setter Property="TickFrequency" Value="1"/><Setter Property="Margin" Value="0,8,0,13"/>
    <Setter Property="Template"><Setter.Value>
     <ControlTemplate TargetType="Slider">
      <Track Name="PART_Track" Height="16">
@@ -84,7 +84,7 @@
     <Image Name="Mark" Width="34" Height="34"/>
     <TextBlock Text="Mist" FontFamily="Segoe UI" FontWeight="Bold" FontSize="23" Margin="10,0" VerticalAlignment="Center"/>
     <TextBlock Text="夜航    /    桌面外观" FontSize="15" Foreground="#566668" VerticalAlignment="Center"/>
-    <Button Name="Open" DockPanel.Dock="Right" ToolTip="通过本机调试端口启动桌面客户端">
+    <Button Name="Open" AutomationProperties.Name="启动桌面客户端" DockPanel.Dock="Right" ToolTip="完全退出 ChatGPT 后，点这里以可连接方式重新启动（对话记录不受影响）">
      <StackPanel Orientation="Horizontal"><Path Data="M15 3h6v6 M10 14 21 3 M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><TextBlock Text="启动 ChatGPT"/></StackPanel>
     </Button>
    </DockPanel>
@@ -95,15 +95,15 @@
     <Grid.RowDefinitions><RowDefinition Height="38"/><RowDefinition/><RowDefinition Height="48"/><RowDefinition Height="52"/><RowDefinition Height="54"/></Grid.RowDefinitions>
     <TextBlock Name="PreviewLabel" Text="布局示意" Style="{StaticResource Section}" VerticalAlignment="Center" Margin="0,0,0,9"/>
     <StackPanel Name="PreviewOptions" Orientation="Horizontal" Margin="101,0,0,0" HorizontalAlignment="Left" VerticalAlignment="Top">
-     <ComboBox Name="Aspect" Width="120" Height="28" SelectedIndex="0" ToolTip="仅调整布局示意，不改变实际窗口或实际裁切尺寸"><ComboBoxItem>1182 × 847</ComboBoxItem><ComboBoxItem>1280 × 800</ComboBoxItem><ComboBoxItem>1440 × 810</ComboBoxItem><ComboBoxItem>1920 × 1080</ComboBoxItem><ComboBoxItem Name="Matched" Visibility="Collapsed"/></ComboBox>
-     <ComboBox Name="Scene" Margin="8,0" Width="90" Height="28" SelectedIndex="0"><ComboBoxItem>新对话</ComboBoxItem><ComboBoxItem>会话中</ComboBoxItem><ComboBoxItem>菜单与弹窗</ComboBoxItem></ComboBox>
+     <ComboBox Name="Aspect" AutomationProperties.Name="预览窗口尺寸" Width="120" Height="28" SelectedIndex="0" ToolTip="仅调整布局示意，不改变实际窗口或实际裁切尺寸"><ComboBoxItem>1182 × 847</ComboBoxItem><ComboBoxItem>1280 × 800</ComboBoxItem><ComboBoxItem>1440 × 810</ComboBoxItem><ComboBoxItem>1920 × 1080</ComboBoxItem><ComboBoxItem Name="Matched" Visibility="Collapsed"/></ComboBox>
+     <ComboBox Name="Scene" AutomationProperties.Name="预览场景" Margin="8,0" Width="90" Height="28" SelectedIndex="0"><ComboBoxItem>新对话</ComboBoxItem><ComboBoxItem>会话中</ComboBoxItem><ComboBoxItem>菜单与弹窗</ComboBoxItem></ComboBox>
      <Button Name="Match" Height="28" Padding="8,0" Content="匹配窗口" ToolTip="优先使用已连接客户端的画布、侧栏、菜单和工具栏尺寸"/>
     </StackPanel>
-    <Button Name="Light" Padding="6,0" HorizontalAlignment="Right" VerticalAlignment="Top" Height="28" ToolTip="切换预览明暗，实际跟随客户端">
+    <Button Name="Light" AutomationProperties.Name="切换预览明暗" Padding="6,0" HorizontalAlignment="Right" VerticalAlignment="Top" Height="28" ToolTip="切换预览明暗，实际跟随客户端">
      <StackPanel Orientation="Horizontal"><Path Data="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/><TextBlock Name="LightLabel" Text="深色预览" FontSize="12"/></StackPanel>
     </Button>
     <Viewbox Name="ModelView" Grid.Row="1" Stretch="Uniform">
-     <Grid Name="Preview" Width="1182" Height="847" ClipToBounds="True" Background="#18191B" TextElement.Foreground="White" TextElement.FontSize="16" Cursor="SizeAll" Focusable="True" ToolTip="拖动图片 · 滚轮缩放 · 双击复位">
+     <Grid Name="Preview" AutomationProperties.Name="背景预览" AutomationProperties.HelpText="方向键平移，Home 复位" Width="1182" Height="847" ClipToBounds="True" Background="#18191B" TextElement.Foreground="White" TextElement.FontSize="16" Cursor="SizeAll" Focusable="True" ToolTip="拖动图片 · 滚轮缩放 · 双击复位">
 
       <Grid Name="Shell" Margin="0,36,0,0" ClipToBounds="True">
        <Grid.ColumnDefinitions><ColumnDefinition Width="259"/><ColumnDefinition/></Grid.ColumnDefinitions>
@@ -153,7 +153,7 @@
       <Border Name="MenuBand" Height="36" VerticalAlignment="Top" Padding="14,0"><DockPanel VerticalAlignment="Center" TextElement.FontSize="14"><TextBlock DockPanel.Dock="Right" Text="─       □       ×"/><TextBlock Text="◫     ‹     ›      文件     编辑     视图     帮助"/></DockPanel></Border>
      </Grid>
     </Viewbox>
-    <Border Name="LiveArea" Grid.Row="1" Background="#192137" Visibility="Collapsed"/>
+    <Border Name="LiveArea" Grid.Row="1" Background="#192137" Visibility="Collapsed" IsHitTestVisible="False"/>
     <Grid Name="ZoomControls" Grid.Row="2" VerticalAlignment="Center">
      <Grid.ColumnDefinitions>
       <ColumnDefinition Width="Auto"/><ColumnDefinition Width="32"/><ColumnDefinition/>
@@ -163,20 +163,20 @@
       <Path Stroke="#C3BCFF" Data="M12 2v20 M15 19l-3 3-3-3 M19 9l3 3-3 3 M2 12h20 M5 9l-3 3 3 3 M9 5l3-3 3 3"/>
       <TextBlock Text="主图缩放" Foreground="#EFF3FF"/>
      </StackPanel>
-     <Button Grid.Column="1" Name="Smaller" Height="30" Padding="0" ToolTip="缩小 5%">
+     <Button Grid.Column="1" Name="Smaller" Height="30" Padding="0" ToolTip="缩小 5%" AutomationProperties.Name="缩小 5%">
       <Viewbox Width="16" Height="16"><Canvas Width="24" Height="24"><Path Width="Auto" Height="Auto" Stretch="None" Margin="0" Data="M5 12h14" StrokeThickness="2.5"/></Canvas></Viewbox>
      </Button>
      <Slider Grid.Column="2" Margin="10,0" VerticalAlignment="Center" Minimum="100" Maximum="500" SmallChange="1" LargeChange="10" Name="Zoom" AutomationProperties.Name="照片缩放比例" ToolTip="照片缩放比例"/>
-     <Button Grid.Column="3" Name="Larger" Height="30" Padding="0" ToolTip="放大 5%">
+     <Button Grid.Column="3" Name="Larger" Height="30" Padding="0" ToolTip="放大 5%" AutomationProperties.Name="放大 5%">
       <Path Margin="0" Width="12" Height="12" Data="M5 12h14 M12 5v14"/>
      </Button>
      <TextBlock Grid.Column="4" Name="ZoomValue" Foreground="#CED4FF" Style="{StaticResource Amount}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-     <Button Grid.Column="5" Name="Recenter" Height="30" Padding="0" ToolTip="缩放恢复 100% 并居中">
+     <Button Grid.Column="5" Name="Recenter" Height="30" Padding="0" ToolTip="缩放恢复 100% 并居中" AutomationProperties.Name="缩放恢复 100% 并居中">
       <Path Margin="0" Data="M3 7V5a2 2 0 0 1 2-2h2 M17 3h2a2 2 0 0 1 2 2v2 M21 17v2a2 2 0 0 1-2 2h-2 M7 21H5a2 2 0 0 1-2-2v-2"/>
      </Button>
     </Grid>
     <DockPanel Name="ImageControls" Grid.Row="3" VerticalAlignment="Center">
-     <Button Name="Pick" DockPanel.Dock="Left">
+     <Button Name="Pick" AutomationProperties.Name="选择背景图" DockPanel.Dock="Left">
       <StackPanel Orientation="Horizontal"><Path Data="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2"/><TextBlock Text="选择背景图"/></StackPanel>
      </Button>
      <TextBlock Name="FileLabel" Text="Windows 系统壁纸" VerticalAlignment="Center" Margin="12,0" Foreground="#CFD5E8" TextTrimming="CharacterEllipsis"/>
@@ -188,11 +188,16 @@
    </Grid></Grid>
    <Border Name="EditPanel" Grid.Column="0" Background="#F7F7FC" TextElement.Foreground="#202644" BorderBrush="#DEE6E6" BorderThickness="1,0,0,0">
     <DockPanel>
-     <Border DockPanel.Dock="Top" Margin="20,17,20,0" CornerRadius="7" Background="#E7E6F4" Padding="3">
+     <DockPanel DockPanel.Dock="Top" Margin="20,14,20,0">
+      <Button Name="Help" DockPanel.Dock="Right" Width="34" Padding="0" Margin="8,0,0,0" Content="?" ToolTip="使用引导与快捷键 (F1)" AutomationProperties.Name="使用引导与快捷键"/>
+      <TextBox Name="SearchBox" Height="34" Padding="10,0" VerticalContentAlignment="Center" ToolTip="搜索设置，如：模板、模糊、气泡、侧栏" AutomationProperties.Name="搜索设置"/>
+     </DockPanel>
+     <Border DockPanel.Dock="Top" Margin="20,12,20,0" CornerRadius="7" Background="#E7E6F4" Padding="3">
       <UniformGrid Rows="1">
        <RadioButton Name="PhotosTab" Content="壁纸" IsChecked="True"/>
        <RadioButton Name="PanelTab" Content="侧栏"/>
        <RadioButton Name="GlassTab" Content="外观"/>
+       <RadioButton Name="TemplatesTab" Content="模板"/>
       </UniformGrid>
      </Border>
      <Grid>
@@ -203,13 +208,18 @@
        <TextBlock Text="聊天背景" Style="{StaticResource Section}"/>
       </StackPanel>
       <UniformGrid Rows="1" Margin="0,0,0,14">
-       <ComboBox Name="Fit" Margin="0,0,5,0" ToolTip="图片适配方式"><ComboBoxItem>先裁切再拉伸</ComboBoxItem><ComboBoxItem>完整显示并补满</ComboBoxItem><ComboBoxItem>直接拉伸</ComboBoxItem></ComboBox>
-       <ComboBox Name="Position" Margin="5,0,0,0" ToolTip="图片水平对齐"><ComboBoxItem>靠左</ComboBoxItem><ComboBoxItem>居中</ComboBoxItem><ComboBoxItem>靠右</ComboBoxItem></ComboBox>
+       <ComboBox Name="Fit" AutomationProperties.Name="图片适配方式" Margin="0,0,5,0" ToolTip="图片适配方式"><ComboBoxItem>先裁切再拉伸</ComboBoxItem><ComboBoxItem>完整显示并补满</ComboBoxItem><ComboBoxItem>直接拉伸</ComboBoxItem></ComboBox>
+       <ComboBox Name="Position" AutomationProperties.Name="图片水平对齐" Margin="5,0,0,0" ToolTip="图片水平对齐"><ComboBoxItem>靠左</ComboBoxItem><ComboBoxItem>居中</ComboBoxItem><ComboBoxItem>靠右</ComboBoxItem></ComboBox>
       </UniformGrid>
       <Grid><TextBlock Text="主区遮罩"/><TextBlock Name="VeilValue" Style="{StaticResource Amount}"/></Grid>
       <Slider Name="Veil" AutomationProperties.Name="壁纸遮罩不透明度"/>
       <TextBlock Text="聊天与工作按钮保留客户端原有位置。" TextWrapping="Wrap" Margin="0,12"/>
       <TextBlock Text="拖图片调位置，滚轮缩放，双击复位。点击「试用」查看实际效果；点击「取消试用」恢复。刷新时自动用主图铺满窗口。" TextWrapping="Wrap" LineHeight="23" Foreground="#626882" Margin="0,14"/>
+      <DockPanel Margin="0,6,0,8">
+       <Button Name="ClearRecent" DockPanel.Dock="Right" Height="28" Padding="8,0" Content="清空" ToolTip="清空最近使用记录"/>
+       <TextBlock Text="最近使用" Style="{StaticResource Section}" VerticalAlignment="Center"/>
+      </DockPanel>
+      <StackPanel Name="RecentList"/>
       </StackPanel></ScrollViewer>
       <ScrollViewer VerticalScrollBarVisibility="Auto" Visibility="{Binding ElementName=PanelTab,Path=IsChecked,Converter={StaticResource VisibleWhen}}">
       <StackPanel Margin="22,12,22,14">
@@ -223,7 +233,7 @@
       </StackPanel>
       <DockPanel Margin="0,0,0,14">
        <Button DockPanel.Dock="Right" Name="PickSide" Margin="8,0,0,0" Height="30" Content="单独选图"/>
-       <ComboBox Name="Mode"><ComboBoxItem>使用主图，独立裁切</ComboBoxItem><ComboBoxItem>独立图片</ComboBoxItem><ComboBoxItem>纯色背景</ComboBoxItem></ComboBox>
+       <ComboBox Name="Mode" AutomationProperties.Name="侧栏背景方式"><ComboBoxItem>使用主图，独立裁切</ComboBoxItem><ComboBoxItem>独立图片</ComboBoxItem><ComboBoxItem>纯色背景</ComboBoxItem></ComboBox>
       </DockPanel>
       <Grid Name="SideTools" Margin="0,0,0,12" Visibility="Collapsed">
        <Grid.ColumnDefinitions>
@@ -232,14 +242,14 @@
        <TextBlock Text="侧栏缩放" VerticalAlignment="Center"/>
        <Slider Grid.Column="1" Name="SideZoom" AutomationProperties.Name="侧栏图片缩放比例" VerticalAlignment="Center" Margin="10,0,0,0" Minimum="100" Maximum="500" SmallChange="1" LargeChange="10" ToolTip="侧栏图片缩放比例"/>
        <TextBlock Grid.Column="2" Name="SideZoomValue" Style="{StaticResource Amount}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-       <Button Grid.Column="3" Name="SideRecenter" Height="28" Padding="0" ToolTip="侧栏图片恢复 100% 并居中">
+       <Button Grid.Column="3" Name="SideRecenter" Height="28" Padding="0" ToolTip="侧栏图片恢复 100% 并居中" AutomationProperties.Name="侧栏图片恢复 100% 并居中">
         <Path Margin="0" Data="M3 7V5a2 2 0 0 1 2-2h2 M17 3h2a2 2 0 0 1 2 2v2 M21 17v2a2 2 0 0 1-2 2h-2 M7 21H5a2 2 0 0 1-2-2v-2"/>
        </Button>
       </Grid>
       <Grid><TextBlock Text="侧栏遮罩"/><TextBlock Name="SideValue" Style="{StaticResource Amount}"/></Grid>
       <Slider Name="Side" AutomationProperties.Name="侧栏遮罩不透明度"/>
       <DockPanel Margin="0,0,0,14">
-       <StackPanel DockPanel.Dock="Right" Name="Colors" Orientation="Horizontal"/>
+       <WrapPanel DockPanel.Dock="Right" Name="Colors" Width="174"/>
        <CheckBox Name="Highlight" Content="当前会话高亮" VerticalAlignment="Center"/>
       </DockPanel>
       <StackPanel Orientation="Horizontal">
@@ -294,21 +304,50 @@
        <Slider Name="Radius" AutomationProperties.Name="气泡、卡片与输入框圆角" Maximum="28"/>
       </StackPanel>
      </ScrollViewer>
+      <ScrollViewer VerticalScrollBarVisibility="Auto" Visibility="{Binding ElementName=TemplatesTab,Path=IsChecked,Converter={StaticResource VisibleWhen}}">
+      <StackPanel Margin="22,17,22,14">
+       <TextBlock Text="高级模板" Style="{StaticResource Section}"/>
+       <TextBlock Text="一键应用整套外观（保留你的图片与裁切）。应用后可点「试用」看实效，或 Ctrl+Z 撤销。" TextWrapping="Wrap" Foreground="#626882" Margin="0,8,0,12" LineHeight="21"/>
+       <WrapPanel Name="TemplateCards"/>
+       <Border Height="1" Background="#E3E9E8" Margin="0,10,0,14"/>
+       <TextBlock Text="我的模板" Style="{StaticResource Section}"/>
+       <WrapPanel Name="CustomCards" Margin="0,10,0,0"/>
+       <Button Name="SaveTemplate" Margin="0,10,0,0" Content="把当前外观存为模板" ToolTip="保存当前全部外观参数，之后一键恢复"/>
+       <Border Height="1" Background="#E3E9E8" Margin="0,16,0,14"/>
+       <TextBlock Text="便捷操作" Style="{StaticResource Section}" Margin="0,0,0,10"/>
+       <UniformGrid Columns="2">
+        <Button Name="Undo" Margin="0,0,5,8" Content="撤销 (Ctrl+Z)"/>
+        <Button Name="Redo" Margin="5,0,0,8" Content="重做 (Ctrl+Y)"/>
+        <Button Name="ExportAppearance" Margin="0,0,5,8" Content="导出外观" ToolTip="导出不含图片的外观 JSON，可分享"/>
+        <Button Name="ExportBackup" Margin="5,0,0,8" Content="导出完整备份" ToolTip="导出含图片的完整配置 JSON"/>
+        <Button Name="ImportConfig" Margin="0,0,5,8" Content="导入配置" ToolTip="导入外观 JSON 或完整备份 JSON"/>
+        <Button Name="RestoreAppearance" Margin="5,0,0,8" Content="恢复外观默认" ToolTip="只恢复外观参数，不动图片"/>
+        <Button Name="OpenLogFolder" Margin="0,0,5,8" Content="打开日志文件夹" ToolTip="排障时把 mist.log 发给开发者"/>
+        <Button Name="CopyDiagnostics" Margin="5,0,0,8" Content="复制诊断信息" ToolTip="复制版本与最近日志（不含图片），排障时发给开发者"/>
+        <Button Name="RestoreBackup" Margin="0,0,5,8" Content="恢复还原前备份" ToolTip="导入最近一次「还原并停用」前自动保存的完整备份"/>
+        <Button Name="CopyAppearance" Margin="0,0,5,8" Content="复制外观 JSON" ToolTip="把当前外观复制到剪贴板，可发给朋友导入"/>
+        <Button Name="PasteAppearance" Margin="5,0,0,8" Content="从剪贴板导入外观" ToolTip="粘贴朋友分享的外观 JSON"/>
+        <Button Name="RandomTemplate" Margin="0,0,5,8" Content="随机换一套" ToolTip="随机应用一套模板（含自定义），Ctrl+Z 可撤销"/>
+        <Button Name="RestoreDraft" Margin="5,0,0,8" Content="恢复未保存草稿" Visibility="Collapsed" ToolTip="上次编辑未保存的外观草稿（自动保存）"/>
+        <Button Name="DiscardDraft" Margin="5,0,0,8" Content="丢弃草稿" Visibility="Collapsed" ToolTip="删除上次未保存的外观草稿，不再提示"/>
+       </UniformGrid>
+      </StackPanel></ScrollViewer>
      </Grid>
     </DockPanel>
    </Border>
   </Grid>
   <Border Grid.Row="2" Background="White" BorderThickness="0,1,0,0" BorderBrush="#DCE4E3" Padding="24,0">
    <DockPanel VerticalAlignment="Center">
-    <Button Name="Apply" DockPanel.Dock="Right" Height="38" Width="128" FontWeight="DemiBold" Background="#5147BF" BorderBrush="#5147BF" Foreground="White">
+    <Button Name="Apply" AutomationProperties.Name="保存并应用" DockPanel.Dock="Right" Height="38" Width="128" FontWeight="DemiBold" Background="#5147BF" BorderBrush="#5147BF" Foreground="White">
      <StackPanel Orientation="Horizontal"><Path Data="M20 6 9 17l-5-5"/><TextBlock Text="保存并应用"/></StackPanel>
     </Button>
-    <Button Name="TryLive" DockPanel.Dock="Right" Margin="0,0,12,0" Height="38" Content="试用" ToolTip="在已连接的 ChatGPT 中试用当前设置，不写入磁盘。点“取消试用”恢复原样式，或点“保存并应用”保留。试用中不能编辑设置。"/>
-    <Button Name="Reset" DockPanel.Dock="Right" Margin="0,0,12,0" Height="38">
+    <Button Name="PauseToggle" DockPanel.Dock="Right" Margin="0,0,12,0" Height="38" Content="暂停背景" ToolTip="临时隐藏背景（保留配置），再点恢复。开会共享屏幕时可用。"/>
+    <Button Name="TryLive" DockPanel.Dock="Right" Margin="0,0,12,0" Height="38" Content="试用" ToolTip="在已连接的 ChatGPT 中试用当前设置，不写入磁盘。点“取消试用”恢复原样式，或点“保存并应用”保留。试用中可直接改设置，约 0.8 秒后同步到真实窗口。"/>
+    <Button Name="Reset" AutomationProperties.Name="还原并停用" DockPanel.Dock="Right" Margin="0,0,12,0" Height="38">
      <StackPanel Orientation="Horizontal"><Path Data="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8 M3 3v5h5"/><TextBlock Text="还原并停用"/></StackPanel>
     </Button>
     <Ellipse Name="Dot" Width="8" Height="8" Fill="#839392" Margin="0,0,9,0"/>
-    <TextBlock Name="Status" Foreground="#415659" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,10,0"/>
+    <TextBlock Name="Status" AutomationProperties.LiveSetting="Polite" Foreground="#415659" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,10,0"/>
    </DockPanel>
   </Border>
  </Grid>

@@ -31,7 +31,7 @@ aside.app-shell-left-panel{width:190px}main{width:calc(100% - 190px)}
  <div class=message-bubble-surface><div class="message-bubble plate" id=dot-text>Dot text</div></div>
  <div class=plate data-dot-file-card id=dot-file><div><div class="group/resource-card">File</div></div></div>
 </div></div></div></div>
-<div role=dialog aria-modal=true data-auth-dialog><article data-turn=assistant><div data-message-author-role=assistant><div class="plate markdown" id=credential>Native text</div></div></article></div>
+<div role=dialog aria-modal=true data-security-prompt><article data-turn=assistant><div data-message-author-role=assistant><div class="plate markdown" id=credential>Native text</div></div></article></div>
 <div data-testid=settings-dialog><section><h2 class=plate id=settings-title>Appearance</h2><p class=plate id=settings-desc>Settings help</p></section>
  <fieldset><legend>Security</legend><div class=plate data-settings-search-entry role=group aria-label=Choice id=secure-choice>Protected choice</div></fieldset></div>
 </main></div>"""
