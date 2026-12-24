@@ -1,0 +1,48 @@
+name: Windows build & test
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build with build.ps1
+        shell: pwsh
+        run: ./app/build.ps1
+
+      - name: Run offline tests (Tests.exe)
+        shell: pwsh
+        run: |
+          $dir = Join-Path $env:RUNNER_TEMP "mist-tests"
+          New-Item -ItemType Directory -Force $dir | Out-Null
+          Copy-Item app/Tests.exe $dir
+          Push-Location $dir
+          & ./Tests.exe
+          $code = $LASTEXITCODE
+          Pop-Location
+          if ($code -ne 0) { throw "Tests.exe exited with code $code" }
+
+      - name: Compute SHA-256
+        shell: pwsh
+        run: |
+          Get-FileHash app/Mist.exe -Algorithm SHA256 | Format-List
+          Get-FileHash app/Tests.exe -Algorithm SHA256 | Format-List
+          (Get-FileHash app/Mist.exe -Algorithm SHA256).Hash + "  Mist.exe" | Out-File -Encoding ascii app/SHA256SUMS.txt
+          (Get-FileHash app/Tests.exe -Algorithm SHA256).Hash + "  Tests.exe" | Out-File -Encoding ascii -Append app/SHA256SUMS.txt
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: mist-windows-build
+          path: |
+            app/Mist.exe
+            app/Tests.exe
+            app/SHA256SUMS.txt
+          if-no-files-found: error
