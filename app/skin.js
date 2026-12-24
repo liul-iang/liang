@@ -4,21 +4,50 @@ async (theme, operation, revision, key) => {
   if (location.href !== 'app://-/index.html' || doc.documentElement.dataset.codexWindowType !== 'electron') return 'skip';
   const old = doc.getElementById(key);
   const ticket=Symbol.for(key+'.pending');
+  const registry=Symbol.for(key+'.instance');
   const token={};
   doc[ticket]=token;
+  if (operation !== 'apply' && operation !== 'clear') { delete doc[ticket]; return 'skip'; }
   if (operation === 'clear') {
+    // Dispose via the registry, not only via the style element: if the
+    // client removed style/canvas, the old closure is still alive and
+    // would otherwise self-heal back after we report 'clean'.
+    let clearError=false;
+    const live=doc[registry];
+    if (live && live!==token) { try{live.dispose();}catch(e){clearError=true;} }
     if (old?.dataset.mist) {
-      old.mistDispose?.();
-      old.mistResize?.disconnect();
+      try{old.mistDispose?.();}catch(e){clearError=true;}
+      try{old.mistResize?.disconnect();}catch(e){clearError=true;}
       old.remove();
     }
+    const startup=doc[Symbol.for(key+'.startup')];
+    if (startup && startup.stop) { try{startup.stop();}catch(e){clearError=true;} }
+    const mistMarks='[data-mist-input],[data-mist-liner],[data-mist-surface-role],[data-mist-clear],[data-mist-toolbar],[data-mist-menu],[data-mist-portal],[data-mist-visual-mask],[data-mist-settings-plate],[data-mist-dot-bubble],[data-mist-thread-edge],[data-mist-shell-sidebar],[data-mist-wait],[data-mist-fit-after-dock],[data-mist-cover]';
+    const sweep=()=>{
+      for (const n of doc.querySelectorAll('body > canvas[data-mist-canvas]')) n.remove();
+      for (const n of doc.querySelectorAll('style[data-mist-startup]')) n.remove();
+      for (const n of doc.querySelectorAll(mistMarks)){
+        for(const prop of ['background-color','background-image','backdrop-filter','border-radius','box-shadow','background-size','background-position','background-repeat'])n.style.removeProperty(prop);
+        for(const a of Array.from(n.attributes))if(a.name.startsWith('data-mist-'))n.removeAttribute(a.name);
+      }
+      for(const a of ['data-mist-paused','data-mist-loading','data-mist-tone','data-mist-dot-edge-active'])doc.documentElement.removeAttribute(a);
+    };
+    sweep();
+    delete doc[registry];
     delete doc[ticket];
+    // Orphan closure self-heals in a MutationObserver microtask after
+    // canvas removal; wait then re-sweep before reporting clean.
+    await Promise.resolve(); await Promise.resolve();
+    sweep();
+    await Promise.resolve();
+    if(clearError||doc.querySelector('body > canvas[data-mist-canvas],style[data-mist-startup],'+mistMarks)||
+       ['data-mist-paused','data-mist-loading','data-mist-tone','data-mist-dot-edge-active'].some(a=>doc.documentElement.hasAttribute(a)))return 'clear-incomplete';
     return 'clean';
   }
   if (!doc.body||!doc.head) return 'wait';
   const systemColors=matchMedia('(forced-colors: active)');
   const reducedTransparency=matchMedia('(prefers-reduced-transparency: reduce)');
-  if(systemColors.matches){delete doc[ticket];if(old?.dataset.mist){old.mistDispose?.();old.remove();}return 'system-colors';}
+  if(systemColors.matches){delete doc[ticket];if(old?.dataset.mist){try{old.mistDispose?.();}catch(e){}old.remove();}return 'system-colors';}
   const other = doc.documentElement.hasAttribute('data-dream-skin') ? ':dream' : '';
   const load = async data => {
     const img = new Image();
@@ -26,15 +55,44 @@ async (theme, operation, revision, key) => {
     await img.decode();
     return {img};
   };
+  if (!theme || typeof theme.Picture !== 'string' || !/^[A-Za-z0-9+/=]+$/.test(theme.Picture)) {
+    delete doc[ticket]; return 'skip';
+  }
   const {img} = await load(theme.Picture);
   const sidebar = theme.Mode === 1 && theme.Panel !== theme.Picture ? await load(theme.Panel) : null;
   if (location.href !== 'app://-/index.html'||doc[ticket]!==token)return 'skip';
   delete doc[ticket];
-  if(systemColors.matches){if(old?.dataset.mist){old.mistDispose?.();old.remove();}return 'system-colors';}
-  const accents=['#17b697','#4798f5','#e48442','#e3679a'];
-  const accent=accents[theme.Accent]||accents[0];
+  if(systemColors.matches){if(old?.dataset.mist){try{old.mistDispose?.();}catch(e){}old.remove();}return 'system-colors';}
+  const accents=['#17b697','#4798f5','#e48442','#e3679a','#c9a227','#7d8ca3','#4a7fb5','#b04a63','#2e7d6b','#b08968','#6d5bd0','#8a6d3b'];
+  const accentIndex=Number.isInteger(theme.Accent)&&theme.Accent>=0&&theme.Accent<accents.length?theme.Accent:0;
+  const accent=accents[accentIndex];
+  // Clamp every numeric theme field before it is interpolated into CSS.
+  // C# Validate() already ranges these, but the script must not trust
+  // its caller: a stray string here would break the whole stylesheet.
+  const clamp=(v,lo,hi,d)=>Number.isFinite(v)?Math.max(lo,Math.min(hi,v)):d;
+  theme.GlassOpacity=clamp(theme.GlassOpacity,0,100,43);
+  theme.Blur=clamp(theme.Blur,0,40,18);
+  theme.Radius=clamp(theme.Radius,0,28,16);
+  theme.Veil=clamp(theme.Veil,0,100,55);
+  theme.Side=clamp(theme.Side,0,100,70);
+  theme.SideBlurRadius=clamp(theme.SideBlurRadius,0,40,12);
+  theme.SideGlassOpacity=clamp(theme.SideGlassOpacity,0,100,15);
+  theme.Zoom=clamp(theme.Zoom,10,500,100);
+  theme.SideZoom=clamp(theme.SideZoom,10,500,100);
+  theme.PanX=clamp(theme.PanX,-1,1,0); theme.PanY=clamp(theme.PanY,-1,1,0);
+  theme.SidePanX=clamp(theme.SidePanX,-1,1,0); theme.SidePanY=clamp(theme.SidePanY,-1,1,0);
+  theme.Mode=[0,1,2].includes(theme.Mode)?theme.Mode:0;
+  theme.Fit=[0,1,2].includes(theme.Fit)?theme.Fit:0;
+  theme.Position=[0,1,2].includes(theme.Position)?theme.Position:1;
+  theme.Reading=clamp(theme.Reading,0,100,15);
+  // Boolean fields: reject string/number truthiness ("false" must not
+  // enable glass). Undefined keeps C# defaults (true for these).
+  for(const f of ['SideGlass','Highlight','Hover','Divider'])
+    theme[f]=theme[f]===undefined?true:theme[f]===true;
+  for(const f of ['TopGlass','InputGlass','TintBubble'])
+    theme[f]=theme[f]===true;
   const wash=n=>`color-mix(in srgb, var(--mist-base) ${n}%, transparent)`;
-  const outgoingAccent=accents[theme.OutgoingAccent]||accent;
+  const outgoingAccent=(Number.isInteger(theme.OutgoingAccent)&&theme.OutgoingAccent>=0&&theme.OutgoingAccent<accents.length)?accents[theme.OutgoingAccent]:accent;
   const outgoingStrength=Number.isFinite(theme.OutgoingStrength)?Math.max(0,Math.min(100,theme.OutgoingStrength)):22;
   const outgoingFill=`color-mix(in srgb,${outgoingAccent} ${outgoingStrength}%,${wash(85)})`;
   const glass = `
@@ -91,12 +149,12 @@ async (theme, operation, revision, key) => {
   const agentPreviewFade=agentPreviewScroll+' .clearance-S2v1c2[aria-hidden="true"] > .background-uNUrfY.fade-AcMqqj[aria-hidden="true"]';
   const agentPreviewFill=agentPreviewScroll+' [data-thread-scroll-footer="true"].footer-GAkOsO.bottom-wZaAMO > .background-uNUrfY.surface-nr8PSS[aria-hidden="true"]';
   const main = ':is(.main-surface,.browser-main-surface,[data-app-shell-main-surface="default"],.messaging-root .thread-pane)';
-  const globalSurfaces=theme.GlobalSurfaces!==false;
-  const catalogSurfaces=globalSurfaces&&theme.CatalogSurfaces!==false;
-  const overlaySurfaces=globalSurfaces&&theme.OverlaySurfaces!==false;
+  const globalSurfaces=(theme.GlobalSurfaces===undefined||theme.GlobalSurfaces===true);
+  const catalogSurfaces=globalSurfaces&&(theme.CatalogSurfaces===undefined||theme.CatalogSurfaces===true);
+  const overlaySurfaces=globalSurfaces&&(theme.OverlaySurfaces===undefined||theme.OverlaySurfaces===true);
   const reading=Number.isFinite(theme.Reading)?Math.max(0,Math.min(100,theme.Reading)):0;
-  const replyOptions=reading>0&&theme.ReplyOptionCards!==false;
-  const replyFiles=reading>0&&theme.ReplyFileCards!==false;
+  const replyOptions=reading>0&&(theme.ReplyOptionCards===undefined||theme.ReplyOptionCards===true);
+  const replyFiles=reading>0&&(theme.ReplyFileCards===undefined||theme.ReplyFileCards===true);
   const actualPage='[data-app-shell-page-surface],[data-app-shell-main-pane],[data-app-shell-pane-content-viewport],'+
     '[data-app-shell-surface-backing],[data-app-shell-active-page]';
   const fileDock='[data-app-shell-focus-area="right-panel"]';
@@ -126,6 +184,22 @@ async (theme, operation, revision, key) => {
     '.monaco-editor,.cm-editor,[data-editor-root],[data-media-viewer],[role=alertdialog],'+
     '[data-auth-dialog],[data-checkout],[data-approval],[data-permission-prompt],[data-security-prompt],[data-chatgpt-file-drop-overlay],[data-stripe-checkout-dialog],[data-popcorn-context-menu],[data-mcp-app-portal-target],[data-codex-terminal],[data-codex-xterm]';
   const sensitiveMarker=/(?:^|[\s_-])(?:auth|login|sign[- ]?in|pass(?:word|key)|verify|verification|security|permission|approval|confirm|checkout|payment|purchase|consent|captcha|credential|wallet|billing)(?:[\s_-]|$)/i;
+  // Strong markers pause the wallpaper canvas. Approval/permission prompts
+  // are deliberately NOT strong: they are routine in this client and are
+  // already excluded per-node; pausing on them broke 4 regression tests
+  // once the CSS specificity actually hid the canvas.
+  const sensitiveStrong='input[type=password],input[autocomplete="one-time-code"],'+
+    'input[autocomplete="current-password"],input[autocomplete="new-password"],'+
+    'input[autocomplete^="cc-"],input[name*="cc-number" i],input[id*="cc-number" i],'+
+    'input[name*="card-number" i],input[id*="card-number" i],'+
+    '[data-auth-dialog],[data-checkout],[data-stripe-checkout-dialog]';
+  function syncSensitivePause(){
+    const hit=!!doc.querySelector(sensitiveStrong);
+    const rootEl=doc.documentElement;
+    if(hit && !rootEl.hasAttribute('data-mist-paused')) rootEl.setAttribute('data-mist-paused','');
+    else if(!hit && rootEl.hasAttribute('data-mist-paused')) rootEl.removeAttribute('data-mist-paused');
+    return hit;
+  }
   const layers=new Map();
   const shellNode='html:root[data-codex-window-type="electron"]';
   const pluginContext=':is([data-page="plugins"],[data-route="plugins"],[data-route="/plugins"],[data-testid="plugins-page"])';
@@ -328,6 +402,10 @@ async (theme, operation, revision, key) => {
   const exclusive='button,a,input,textarea,select,[contenteditable=true],[role=button],[role=radio],[role=tab],[role=tablist],[role=menu],[role=dialog],[role=listbox],[role=tooltip],[aria-modal=true],.composer-surface-chrome,[data-user-message-bubble],[data-response-annotation-conversation],article,pre,code,[data-message-id]';
   // Keep all native layout and hit testing. The single backing canvas lives outside React.
   style.textContent=`
+    html:root[data-codex-window-type="electron"][data-mist-paused] body > canvas[data-mist-canvas]{display:none!important;}
+    html:root[data-codex-window-type="electron"][data-mist-paused] body #root#root#root *,html:root[data-codex-window-type="electron"][data-mist-paused] body *{backdrop-filter:none!important;}
+    html:root[data-codex-window-type="electron"][data-mist-paused] body{--mist-panel:var(--mist-shell-base);--mist-dialog:var(--mist-shell-base);--mist-popover:var(--mist-shell-base);--mist-reply-plate:var(--mist-shell-base);--mist-scrim:transparent;}
+    html:root[data-codex-window-type="electron"][data-mist-paused] body [data-mist-cover]{background-image:none!important;}
     html:root[data-codex-window-type="electron"] body { background:transparent!important; }
     ${shellNode} body { --mist-shell-base:light-dark(#fafafa,#18191b); --mist-base:var(--mist-shell-base); }
     ${shellNode}[data-mist-tone="dark"] body { --mist-shell-base:#18191b; }
@@ -505,6 +583,14 @@ async (theme, operation, revision, key) => {
     if(cur!==v||priority!=='important')s.setProperty(k,v,'important');
     prior.written=s.getPropertyValue(k);
   }
+  function releaseProp(el,k){
+    const map=owned.get(el); if(!map)return;
+    const p=map.get(k); if(!p)return;
+    if(el.style.getPropertyValue(k)===p.written&&el.style.getPropertyPriority(k)==='important'){
+      if(p.cur)el.style.setProperty(k,p.cur,p.priority); else el.style.removeProperty(k);
+    }
+    map.delete(k);
+  }
   function release(el){
     for(const [k,p] of owned.get(el)||[]){
       if(el.style.getPropertyValue(k)===p.written&&el.style.getPropertyPriority(k)==='important'){
@@ -562,13 +648,13 @@ async (theme, operation, revision, key) => {
       let found=null;
       if(scrim){
         const guarded=Array.from(n.parentElement?.querySelectorAll(dialogCandidate+',[role=alertdialog]')||[]).slice(0,16)
-          .some(el=>visible(el,40,30)&&(protectedNode(el)||el.querySelector('input[type=password],input[autocomplete="one-time-code"]')));
+          .some(el=>visible(el,40,30)&&(protectedNode(el)||el.querySelector(sensitiveStrong)));
         if(!guarded&&r.width>=innerWidth*.65&&r.height>=innerHeight*.55)found='scrim';
       }else if(n.matches(dialogCandidate)){
-        if(!n.querySelector('input[type=password],input[autocomplete="one-time-code"]'))found='dialog';
+        if(!n.querySelector(sensitiveStrong))found='dialog';
       }else if(n.matches(popoverCandidate)){
         const tooltip=n.matches('[role=tooltip]');
-        if((!n.matches('[popover]')||n.matches(':popover-open'))&&r.width>=(tooltip?12:70)&&r.height>=(tooltip?8:22))found='popover';
+        if(!n.querySelector(sensitiveStrong)&&(!n.matches('[popover]')||n.matches(':popover-open'))&&r.width>=(tooltip?12:70)&&r.height>=(tooltip?8:22))found='popover';
       }else if(!portal&&!n.closest(dialogCandidate+','+popoverCandidate)){
         const primary=n===trackedMain||n.matches(main+','+actualPage+', [data-app-shell-main-surface]');
         const known=n.matches(pageCandidate)&&routeKind(n,'page');
@@ -604,6 +690,7 @@ async (theme, operation, revision, key) => {
     const targets={page:'transparent',panel:'var(--mist-panel)',dialog:'var(--mist-dialog)',
       popover:'var(--mist-popover)',scrim:'var(--mist-scrim)'};
     for(const [n,entry] of layers){
+      releaseProp(n,'backdrop-filter');
       for(const [prop,value] of [['background-color',targets[entry.role]],['background-image','none']]){
         if(n.style.getPropertyPriority(prop)==='important'){
           const next=prop==='background-color'&&entry.role==='popover'&&n.matches(moreMenu)
@@ -754,14 +841,14 @@ async (theme, operation, revision, key) => {
   function syncSettingsPlates(){
     const next=new Set();
     if(globalSurfaces&&reading){
-      const privateControl='input[type=password],input[autocomplete="one-time-code"],[data-auth-dialog],[data-checkout],'+
-        '[data-security-prompt],[data-permission-prompt],iframe,[data-editor-root]';
+      const privateControl=sensitiveStrong+',[data-approval],[data-auth-dialog],[data-checkout],[data-security-prompt],[data-permission-prompt],iframe,[data-editor-root]';
+
       function privateText(n){
         const name=(n?.textContent||'').trim().slice(0,100);
         return sensitiveMarker.test(name)||settingsGuardText.test(name);
       }
       const sectionNames='h1,h2,h3,h4,h5,h6,legend,[role=heading],.text-default';
-      const secureControls='input[type=password],input[autocomplete="one-time-code"],[data-auth-dialog],[data-checkout],[data-security-prompt],[data-permission-prompt]';
+      const secureControls=sensitiveStrong+',[data-security-prompt],[data-permission-prompt]';
       const secureSettings=n=>{
         const panel=n.closest(settingsRoot);
         for(let el=n;el&&el!==panel;el=el.parentElement){
@@ -859,7 +946,7 @@ async (theme, operation, revision, key) => {
       function desktopMenu(n){
         if(!n.matches(desktopContextMenu)||!visible(n,45,18)||n.matches('[data-state=closed]')||
            n.closest(openReply+','+quickChat+','+secureOverlay+',article,[data-message-id]')||
-           n.querySelector(secureOverlay+',input[type=password],input[autocomplete="one-time-code"]'))return false;
+           n.querySelector(secureOverlay+','+sensitiveStrong))return false;
         return !!n.querySelector('[role=menuitem],[role=menuitemcheckbox],[role=menuitemradio],button,[tabindex="0"]');
       }
       function hold(el){
@@ -1140,6 +1227,7 @@ async (theme, operation, revision, key) => {
     busyPanels=next;stage=on;
   }
   function paintSplash(w,h,dark){
+    if(doc.documentElement.hasAttribute('data-mist-paused'))return;
     const offset=crop(w,h,img.naturalWidth/img.naturalHeight,theme.Zoom,theme.Fit,
       theme.Fit===2?.5:theme.Position/2,theme.PanX,theme.PanY);
     const rgb=dark?'24,25,27':'250,250,250';
@@ -1195,10 +1283,12 @@ async (theme, operation, revision, key) => {
   style.mistMeasure=()=>!dead&&!stage&&lastMeasure?lastMeasure.join(','):null;
   style.mistCheck=()=>{
     if(systemColors.matches)return 'system-colors';
-    if(dead||!back.isConnected)return 'missing';
+    if(dead||!back.isConnected||!style.isConnected||!style.sheet)return 'missing';
     if(doc.hidden)return 'hidden';
     if(paintedPixelRatio!==devicePixelRatio)schedule();
     if(stage||!app?.isConnected||!trackedMain?.isConnected)return 'loading';
+    // Intentional sensitive pause hides the canvas; that is not obscured.
+    if(doc.documentElement.hasAttribute('data-mist-paused'))return 'ok:paused';
     if(outsideCover()||dotEdgeCover())return 'obscured';
     if(theme.InputGlass){
       if(!boxes.size){
@@ -1223,7 +1313,7 @@ async (theme, operation, revision, key) => {
       }
       if(!visibleBoxes)return 'noinput';
     }
-    return 'ok';
+    return style.mistDegraded?.()?'ok:degraded':'ok';
   };
   function shell(){
     const w=innerWidth,h=innerHeight;
@@ -1244,8 +1334,11 @@ async (theme, operation, revision, key) => {
       menu?.removeAttribute('data-mist-menu');menu=nextMenu;menu?.setAttribute('data-mist-menu','');
     }
     const fresh=new Set();
+    // protectedNode exclusion must stay on even when GlobalSurfaces is off:
+    // turning global surfaces off must never weaken sensitive exclusion.
     const mark=n=>{if(n!==app&&n!==menu&&app.contains(n)&&!n.closest(exclusive+','+popupGeometry)&&!ownDotDecoration(n)&&
-      !(globalSurfaces&&(protectedNode(n)||n.matches('[data-app-shell-surface-backing][aria-hidden="true"]')||n.closest('[data-mist-surface-role]:not([data-mist-surface-role="page"])'))))fresh.add(n)};
+      !protectedNode(n)&&
+      !(globalSurfaces&&(n.matches('[data-app-shell-surface-backing][aria-hidden="true"]')||n.closest('[data-mist-surface-role]:not([data-mist-surface-role="page"])'))))fresh.add(n)};
     if(menu){
       for(const el of menu.querySelectorAll('div:empty,span:empty')){
         const r=el.getBoundingClientRect();if(r.width>w*.42 && r.bottom<=top+1)mark(el);
@@ -1423,28 +1516,75 @@ async (theme, operation, revision, key) => {
   }
   function onResolution(){watchResolution();schedule()}
   let scale=1,paintedPixelRatio=0;
+  const syncFailures=new Map();
+  const syncCooldownUntil=new Map();
+  function guard(name,fn){
+    const failures=syncFailures.get(name)||0;
+    if(failures>=5){
+      // Cooldown instead of permanent disable: one probe every 30 s.
+      if(Date.now()<(syncCooldownUntil.get(name)||0))return;
+      syncCooldownUntil.set(name,Date.now()+30000);
+    }
+    try { fn(); syncFailures.delete(name); syncCooldownUntil.delete(name); }
+    catch(e){ syncFailures.set(name,failures+1);
+      style.mistLastError=name+': '+(e&&e.message||e); }
+  }
+  style.mistDegraded=()=>Array.from(syncFailures.values()).some(n=>n>=5);
   function update(){
-    if(dead||!style.isConnected)return;
+    if(dead)return;
+    const owner=doc[registry];
+    if(owner && owner!==token){ try{style.mistDispose();}catch(e){} return; }
+    if(!style.isConnected){
+      // Head/body replacement can orphan the style element while canvas
+      // self-heals. Re-attach instead of becoming a zombie that still
+      // reports ok.
+      if(doc.head) doc.head.append(style);
+      else return;
+    }
     if(!back.isConnected && doc.body)doc.body.append(back);
-    track();
-    stageView(waiting());
-    syncVisualMasks();
-    syncSettingsPlates();
+    let sensitivePaused=false;
+    try { sensitivePaused=syncSensitivePause(); }
+    catch(e){ sensitivePaused=true;
+      doc.documentElement.setAttribute('data-mist-paused','');
+      style.mistLastError='sensitivePause: '+(e&&e.message||e); }
+    if(sensitivePaused)clearInputs();
+    guard('track',track);
+    guard('stage',()=>stageView(waiting()));
+    guard('visualMasks',syncVisualMasks);
+    if(!sensitivePaused)guard('settingsPlates',syncSettingsPlates);
     if(!stage){
       // Retain only existing decoration on a still-visible masked editor.
       // The interactive selector and focus handling remain unchanged.
       const held=visualMasks.size&&boxes.size&&Array.from(boxes).every(n=>
         paintVisible(n,90,20)&&app.contains(n)&&!n.closest(cardExcluded)&&
         Array.from(visualMasks).some(mask=>mask.contains(n)));
-      if(!held)findComposers();
+      if(!held&&!sensitivePaused)guard('composers',findComposers);
     }else if(boxes.size||liners.size||visibleComposers.size)clearInputs();
-    syncSurfaces();
-    const {w,h,left,top,barH}=stage?{w:innerWidth,h:innerHeight,left:0,top:0,barH:0}:shell();
+    guard('surfaces',syncSurfaces);
+    if(sensitivePaused){
+      // After stageView/syncSurfaces so new cover/layer members are
+      // included and unmark cannot undo it (R12-01/02).
+      for(const n of busyPanels) if(n.hasAttribute('data-mist-cover')){
+        override(n,'background-image','none');
+        override(n,'background-color','var(--mist-shell-base)');
+      }
+      for(const [n,entry] of layers){
+        override(n,'background-color',
+          entry.role==='page'||entry.role==='scrim'?'transparent':'var(--mist-shell-base)');
+        override(n,'background-image','none');
+        override(n,'backdrop-filter','none');
+        entry.inline=true;
+      }
+    }
+    let dims=stage?{w:innerWidth,h:innerHeight,left:0,top:0,barH:0}:null;
+    if(!dims)guard('shell',()=>{dims=shell()});
+    if(!dims)return;
+    const {w,h,left,top,barH}=dims;
     if(w<2||h<2)return;
-    applySurfaceStyles();
-    syncThreadEdges();
-    syncDotBubbles();
-    syncDotFit();
+    if(!sensitivePaused)guard('surfaceStyles',applySurfaceStyles);
+    guard('threadEdges',syncThreadEdges);
+    guard('dotBubbles',syncDotBubbles);
+    guard('dotFit',syncDotFit);
     const tone=getComputedStyle(stage?doc.documentElement:(trackedSide||app||doc.documentElement)).colorScheme;
     const dark=tone==='dark'||(tone!=='light'&&(doc.documentElement.classList.contains('dark')||scheme.matches));
     const toneName=dark?'dark':'light';
@@ -1483,14 +1623,20 @@ async (theme, operation, revision, key) => {
     if(n===trackedSide||n===trackedMain||n.contains?.(trackedSide)||
        n.matches?.('.app-shell-left-panel,'+actualSide+', [data-app-shell-main-pane]'))schedule();
   }
-  function schedule(){if(!frame&&!dead)frame=requestAnimationFrame(()=>{frame=0;update()})}
+  function schedule(){if(!frame&&!dead)frame=requestAnimationFrame(()=>{frame=0;guard('update',update)})}
   const mutations=new MutationObserver(list=>{
+    try { handleMutations(list); } catch(e){ style.mistLastError='mutations: '+(e&&e.message||e); }
+  });
+  function handleMutations(list){
     if(dead)return;
     // Reconcile accessibility masks in a microtask, before the next paint.
     // Do not wait one animation frame with native colours peeking through.
+    try { syncSensitivePause(); }
+    catch(e){ doc.documentElement.setAttribute('data-mist-paused','');
+      style.mistLastError='sensitivePause: '+(e&&e.message||e); }
     if(visualMasks.size||list.some(m=>m.type==='attributes'&&
        (m.attributeName==='aria-hidden'||m.attributeName==='inert')))
-      syncVisualMasks();
+      guard('visualMasks',syncVisualMasks);
     for(const m of list){
       const host=m.target.closest?.('.messaging-root');
       const moved=[...m.addedNodes,...m.removedNodes].some(n=>n.nodeType===1&&
@@ -1510,23 +1656,30 @@ async (theme, operation, revision, key) => {
       if(m.target.closest?.('[contenteditable=true]'))continue;
       if([...m.addedNodes,...m.removedNodes].some(n=>n.nodeType===1)){schedule();break;}
     }
-  });
-  function forcedChanged(){if(systemColors.matches){style.mistDispose();style.remove();}}
+  }
+  function forcedChanged(){if(systemColors.matches){try{style.mistDispose();}catch(e){} style.remove();}}
   back.addEventListener('contextrestored',()=>{last='';schedule()});
   style.mistCanvas=back;
+  token.dispose=()=>{ try{style.mistDispose();}catch(e){} style.remove(); };
   style.mistDispose=()=>{
+    if(doc[registry]===token)delete doc[registry];
     resolution?.removeEventListener('change',onResolution);
     dead=true;clearInputs();clearSurfaceRoles();clearThreadEdges();clearDotBubbles();clearDotFit();clearSettingsPlates();setVisualMasks(new Set());stageView(false);cancelAnimationFrame(frame);resize.disconnect();mutations.disconnect();
     systemColors.removeEventListener('change',forcedChanged);
     if(globalSurfaces)trackedSide?.removeAttribute('data-mist-shell-sidebar');
-    doc.documentElement.removeAttribute('data-mist-tone');
+    doc.documentElement.removeAttribute('data-mist-tone');for(const a of ['data-mist-paused','data-mist-loading','data-mist-tone','data-mist-dot-edge-active'])doc.documentElement.removeAttribute(a);
     doc.removeEventListener('transitionend',moved);doc.removeEventListener('focusin',schedule);doc.removeEventListener('focusout',schedule);window.removeEventListener('resize',schedule);scheme.removeEventListener('change',schedule);reducedTransparency.removeEventListener('change',schedule);
     menu?.removeAttribute('data-mist-menu');for(const n of cleared)n.removeAttribute('data-mist-clear');
     for(const n of paintedBars)n.removeAttribute('data-mist-toolbar');
     for(const n of Array.from(owned.keys()))release(n);
     back.remove();back.width=0;
   };
-  if(old){old.mistDispose?.();old.mistResize?.disconnect();old.remove();}
+  const prior=doc[registry];
+  if(prior && prior!==token){ try{prior.dispose();}catch(e){} }
+  for(const n of doc.querySelectorAll('body > canvas[data-mist-canvas]')) if(n!==back)n.remove();
+  for(const n of doc.querySelectorAll('style[data-mist-startup]')) n.remove();
+  if(old){try{old.mistDispose?.();}catch(e){}old.mistResize?.disconnect();old.remove();}
+  doc[registry]=token;
   doc.head.append(style);
   doc.body.append(back);
   try{
@@ -1535,10 +1688,13 @@ async (theme, operation, revision, key) => {
     if(!style.sheet||!last||getComputedStyle(back).position!=='fixed')throw Error('paint blocked');
     const attrs=new Set(['class','hidden','data-state','open','aria-modal','aria-hidden','contenteditable','data-app-loading','data-app-splash','data-app-shell-fade','data-thread-footer-opaque','data-thread-scroll-footer','data-app-shell-focus-area','data-app-shell-tabs','data-app-shell-tab-panel-controller','data-tab-id','inert','role','data-app-shell-pane-content-viewport','data-app-shell-main-pane','data-composer-body','data-composer-surface-variant','data-dot-composer','data-codex-composer-root','data-quick-chat-host','data-floating-chat-surface','data-floating-chat-fit-compact']);
     attrs.add('data-popcorn-context-menu');
+    // Sensitive-relevant attributes are always observed, regardless of
+    // GlobalSurfaces, so an element turning sensitive triggers a recheck.
+    for(const attr of ['type','autocomplete','id','name','aria-label','data-auth-dialog','data-checkout','data-approval','data-permission-prompt','data-security-prompt','data-stripe-checkout-dialog'])attrs.add(attr);
     if(globalSurfaces)for(const attr of ['aria-busy','open','role','data-settings-panel','data-settings-search-entry','data-density','aria-controls','aria-expanded','aria-labelledby','data-radix-menu-content','data-testid','data-page','data-route','data-view','id','type','autocomplete','aria-label','aria-modal','inert','data-auth-dialog','data-checkout','data-approval','data-permission-prompt','data-security-prompt','data-chatgpt-file-drop-overlay','data-app-shell-floating-left-panel','data-browser-sidebar-toolbar','data-app-action-sidebar-thread-selected','data-stripe-checkout-dialog','data-popcorn-context-menu','data-mcp-app-portal-target','data-codex-terminal','data-codex-xterm','data-sticky','data-library-item','data-library-column','data-library-share','data-file-preview'])attrs.add(attr);
     mutations.observe(doc.body,{childList:true,subtree:true,attributes:true,attributeFilter:[...attrs]});
     mutations.observe(doc.documentElement,{attributes:true,attributeFilter:['class','data-theme','style']});
     doc.addEventListener('transitionend',moved);doc.addEventListener('focusin',schedule);doc.addEventListener('focusout',schedule);window.addEventListener('resize',schedule);scheme.addEventListener('change',schedule);reducedTransparency.addEventListener('change',schedule);
-  }catch(e){style.mistDispose();style.remove();return 'blocked';}
+  }catch(e){try{style.mistDispose();}catch(e){} style.remove();return 'blocked';}
   return style.mistCheck();
 }

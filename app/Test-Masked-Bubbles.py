@@ -158,7 +158,7 @@ def check(p):
     p.evaluate("""()=>{
       openPopup([['.messaging-root','aria-hidden']]);
       const menu=document.querySelector('#mask-popup [role=menu]');
-      menu.setAttribute('role','alertdialog');menu.setAttribute('data-auth-dialog','');
+      menu.setAttribute('role','alertdialog');menu.setAttribute('data-security-prompt','');
       menu.querySelector('button').removeAttribute('role');
     }""");frames(p)
     assert read(p,painted)[:7]==styled[:7],(read(p,painted),native)

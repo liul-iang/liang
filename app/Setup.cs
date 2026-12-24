@@ -10,8 +10,13 @@ namespace Mist {
     internal class Setup {
         internal readonly string Folder, State, Startup, Shortcut, DesktopLink;
         internal static readonly string Binary=Assembly.GetExecutingAssembly().Location;
+        // Set by the live Setup instance so Editor prefs follow the same
+        // (possibly sandboxed) folder as theme.json instead of hard-coding
+        // LocalAppData.
+        internal static string CurrentFolder;
         internal Setup(string sandbox=null) {
             Folder=sandbox??Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"MistWallpaper");
+            CurrentFolder=Folder;
             State=Path.Combine(Folder,"theme.json");
             Startup=Path.Combine(sandbox??Environment.GetFolderPath(Environment.SpecialFolder.Startup),"Mist Wallpaper.lnk");
             Shortcut=Path.Combine(sandbox??Environment.GetFolderPath(Environment.SpecialFolder.Programs),"ChatGPT (Mist).lnk");
@@ -76,12 +81,18 @@ namespace Mist {
         }
         static bool OwnsLink(string path,string exe,string args) {
             if(!File.Exists(path)) return false;
-            dynamic shell=Activator.CreateInstance(Type.GetTypeFromProgID("WScript.Shell"));
             try {
-                dynamic link=shell.CreateShortcut(path);
-                try { return SamePath((string)link.TargetPath,exe) && link.Arguments==args; }
-                finally { Marshal.FinalReleaseComObject(link); }
-            } finally { Marshal.FinalReleaseComObject(shell); }
+                var type=Type.GetTypeFromProgID("WScript.Shell");
+                if(type==null) return false;
+                dynamic shell=Activator.CreateInstance(type);
+                try {
+                    dynamic link=shell.CreateShortcut(path);
+                    try { return SamePath((string)link.TargetPath,exe) && link.Arguments==args; }
+                    finally { Marshal.FinalReleaseComObject(link); }
+                } finally { Marshal.FinalReleaseComObject(shell); }
+            } catch(System.Runtime.InteropServices.COMException) { return false; }
+              catch(UnauthorizedAccessException) { return false; }
+              catch(IOException) { return false; }
         }
         // A filename alone does not establish ownership of a previous version.
         static bool IsPriorMist(string file) {
@@ -98,6 +109,9 @@ namespace Mist {
                 return HasMarker(bytes,@"Local\Mist.Wallpaper.Main") && HasMarker(bytes,"mist-wallpaper-v1");
             } catch(BadImageFormatException) { return false; }
             catch(FileLoadException) { return false; }
+            catch(IOException) { return false; }
+            catch(UnauthorizedAccessException) { return false; }
+            catch(ArgumentException) { return false; }
         }
         static bool HasMarker(byte[] bytes,string text) {
             byte[] pattern=System.Text.Encoding.Unicode.GetBytes(text);
@@ -110,15 +124,34 @@ namespace Mist {
         }
         sealed class InstallTransaction : IDisposable {
             sealed class Change {
-                internal string Path,Stage,Backup;
+                internal string Path,Stage,Backup,KeepBackupAs;
                 internal bool Installed,HadOriginal;
             }
             readonly System.Collections.Generic.List<Change> changes=new System.Collections.Generic.List<Change>();
+            // Staging must never live in Startup/Programs/Desktop: a staged
+            // .lnk there is a working shortcut, and a crash before Commit
+            // would leave it to auto-run at next logon. Stage under the data
+            // folder instead (same volume in practice; File.Move across
+            // volumes still works, only atomicity of Replace is affected --
+            // verify Folder and targets share a volume, else fall back).
+            internal static string StageDir;
             static string Temp(string path,string extension) {
-                return Path.Combine(Path.GetDirectoryName(path),".mist-"+Guid.NewGuid().ToString("N")+extension);
+                var dir=StageDir??Path.GetDirectoryName(path);
+                // File.Replace needs staging and target on one volume; a
+                // redirected Desktop/Startup on another drive falls back to
+                // the target directory (original behaviour) for that file.
+                if(!String.Equals(Path.GetPathRoot(dir),Path.GetPathRoot(path),StringComparison.OrdinalIgnoreCase)) {
+                    // Never stage a .lnk inside Startup itself (crash residue
+                    // would auto-run at logon). Use a sibling temp folder on
+                    // the same volume instead.
+                    var parent=Path.GetDirectoryName(path);
+                    dir=Path.Combine(Path.GetDirectoryName(parent)??parent,".mist-staging");
+                }
+                Directory.CreateDirectory(dir);
+                return Path.Combine(dir,".mist-"+Guid.NewGuid().ToString("N")+extension);
             }
-            internal string Stage(string path) {
-                var change=new Change {Path=path,Stage=Temp(path,Path.GetExtension(path)),Backup=Temp(path,".bak")};
+            internal string Stage(string path,string keepBackupAs=null) {
+                var change=new Change {Path=path,Stage=Temp(path,Path.GetExtension(path)),Backup=Temp(path,".bak"),KeepBackupAs=keepBackupAs};
                 changes.Add(change);
                 return change.Stage;
             }
@@ -149,10 +182,32 @@ namespace Mist {
                             } else File.Delete(c.Path);
                         } catch(Exception ex) { if(rollback==null) rollback=ex; }
                     }
-                    if(rollback!=null) throw new IOException("保存失败，部分原文件不能自动恢复；已保留同目录的 .mist-*.bak。",new AggregateException(original,rollback));
+                    if(rollback!=null) throw new IOException("保存失败，部分原文件不能自动恢复；已保留暂存目录中的 .mist-*.bak，请勿删除。",new AggregateException(original,rollback));
                     throw;
                 }
-                foreach(var c in changes) TryDelete(c.Backup);
+                foreach(var c in changes) {
+                    // Keep the previous theme.json as theme.json.bak so the
+                    // Load fallback always has a recent known-good copy.
+                    if(c.KeepBackupAs!=null && c.HadOriginal && File.Exists(c.Backup)) {
+                        try {
+                            if(File.Exists(c.KeepBackupAs)) File.Replace(c.Backup,c.KeepBackupAs,null);
+                            else File.Move(c.Backup,c.KeepBackupAs);
+                            continue;
+                        } catch(Exception e) {
+                            // Keep the preserved original instead of deleting
+                            // it: rename beside the target for manual recovery.
+                            Log.Error("keep-backup",e);
+                            try {
+                                string failed=c.KeepBackupAs+".failed-"+
+                                    DateTime.Now.ToString("yyyyMMdd-HHmmss")+"-"+
+                                    Guid.NewGuid().ToString("N").Substring(0,6);
+                                File.Move(c.Backup,failed);
+                                continue;
+                            } catch(Exception) {}
+                        }
+                    }
+                    TryDelete(c.Backup);
+                }
             }
             static void TryDelete(string path) {
                 if(path==null)return;
@@ -162,6 +217,7 @@ namespace Mist {
         }
         internal void Save(Theme theme,bool desktop=false) {
             theme.Validate();
+            CleanupStaging();
             Directory.CreateDirectory(Folder);
             var exe=Path.Combine(Folder,"Mist.exe");
             bool shortcutOwned=OwnsLink(Shortcut,exe,"--launch");
@@ -175,13 +231,14 @@ namespace Mist {
             if(replaceBinary && File.Exists(exe) && (!(shortcutOwned||startupOwned||desktopOwned)||!IsPriorMist(exe)))
                 throw new IOException("现有程序副本无法确认属于 Mist，未覆盖。");
 
+            InstallTransaction.StageDir=Path.Combine(Folder,"staging");
             using(var tx=new InstallTransaction()) {
                 // Replace only after all staging files have been created and checked.
                 if(!shortcutOwned) Link(tx.Stage(Shortcut),exe,"--launch");
                 if(desktop && !File.Exists(DesktopLink)) Link(tx.Stage(DesktopLink),exe,"--launch");
                 if(theme.Start && !startupOwned) Link(tx.Stage(Startup),exe,"--watch");
                 else if(!theme.Start && startupOwned) tx.Delete(Startup);
-                theme.Save(tx.Stage(State));
+                theme.Save(tx.Stage(State,State+".bak"));
                 if(replaceBinary) {
                     var staged=tx.Stage(exe);
                     File.Copy(Binary,staged);
@@ -190,8 +247,20 @@ namespace Mist {
                 tx.Commit();
             }
         }
+        void CleanupStaging() {
+            try {
+                var dir=Path.Combine(Folder,"staging");
+                if(!Directory.Exists(dir)) return;
+                foreach(var file in Directory.GetFiles(dir,".mist-*")) {
+                    try {
+                        if(File.GetLastWriteTimeUtc(file)<DateTime.UtcNow.AddDays(-1)) File.Delete(file);
+                    } catch(IOException) {} catch(UnauthorizedAccessException) {}
+                }
+            } catch(Exception) {}
+        }
         internal void Remove() {
             var copy=Path.Combine(Folder,"Mist.exe");
+            InstallTransaction.StageDir=Path.Combine(Folder,"staging");
             using(var tx=new InstallTransaction()) {
                 bool hasDesktop=OwnsLink(DesktopLink,copy,"--launch");
                 bool hasStartup=OwnsLink(Startup,copy,"--watch");
@@ -200,6 +269,10 @@ namespace Mist {
                 if(hasStartup) tx.Delete(Startup);
                 if(hasShortcut) tx.Delete(Shortcut);
                 tx.Delete(State);
+                tx.Delete(State+".bak");
+                tx.Delete(State+".bak.failed");
+                try { foreach(var f in Directory.GetFiles(Folder,"theme.json.bak.failed-*")) tx.Delete(f); } catch(Exception) {}
+                tx.Delete(Path.Combine(Folder,"prefs.json"));
                 if(!SamePath(copy,Binary) && File.Exists(copy) &&
                     (Hash(copy).SequenceEqual(Hash(Binary)) || ((hasDesktop||hasStartup||hasShortcut) && IsPriorMist(copy))))
                     tx.Delete(copy);

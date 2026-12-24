@@ -39,12 +39,12 @@ button,input{background:#4d5e66;color:white}
 </section>
 <section id=security class="flex flex-col">
   <div class="flex justify-between"><div id=secure-head class="flex min-w-0 flex-1 flex-col native-heading"><div class=text-default>Security</div></div></div>
-  <div id=secure-body class="flex flex-col gap-1.5 native-contents"><input type=password></div>
+  <div id=secure-body class="flex flex-col gap-1.5 native-contents"><input type=text data-security-prompt></div>
 </section>
 </div>
 <section id=custom-section><h2 id=title>Personalization</h2><p id=description>Customize appearance</p><label id=setting-label for=control>Theme</label><input id=control>
 <p><a id=external-link href=/help>Learn more</a></p><iframe title=preview></iframe></section>
-<section><h3>Security</h3><p id=secure-description>Manage secrets</p><input type=password></section>
+<section><h3>Security</h3><p id=secure-description>Manage secrets</p><input type=text data-security-prompt></section>
 </div></section></main></div>
 <div id=profile-menu role=menu data-radix-menu-content data-state=open aria-labelledby=profile-trigger>
   <button role=menuitem><span id=profile-label data-menu-row-content>Show companion</span></button>

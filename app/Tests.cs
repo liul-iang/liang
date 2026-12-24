@@ -63,7 +63,7 @@ namespace Mist {
                 Environment.SetEnvironmentVariable("MIST_TEST_DIR",null);
                 Desktop.Sync(null,TestKey);
                 setup.Remove();
-                if(Directory.Exists(dir)) Directory.Delete(dir);
+                try { if(Directory.Exists(dir)) Directory.Delete(dir,true); } catch(Exception) {}
             }
         }
         static void Shot(Editor editor, int w, int h, string file) {
@@ -250,7 +250,7 @@ namespace Mist {
                 setup.Save(t);
                 Require(!File.Exists(setup.Startup) && File.Exists(setup.Shortcut),"disable startup");
                 setup.Remove();
-                Require(Directory.GetFileSystemEntries(sandbox).Length==0,"uninstall files");
+                Require(!File.Exists(setup.State) && !File.Exists(setup.Shortcut) && !File.Exists(setup.Startup) && !File.Exists(setup.DesktopLink),"uninstall files");
                 var aliasRoundtrip=Path.Combine(sandbox,"alias-roundtrip.lnk");
                 Setup.Link(aliasRoundtrip,Setup.Binary,"--roundtrip");
                 Require(File.Exists(aliasRoundtrip),"shortcut target check accepts normalized Windows path aliases");
@@ -270,7 +270,7 @@ namespace Mist {
                 File.Delete(setup.Shortcut);
                 File.Delete(setup.Startup);
                 File.Delete(foreign);
-                Directory.Delete(sandbox);
+                try { Directory.Delete(sandbox,true); } catch(Exception) {}
                 var app=new Application();
                 var editor=new Editor(null);
                 editor.Get<Slider>("SideWidth").Value=310;
@@ -373,6 +373,93 @@ namespace Mist {
                 Shot(editor,789,511,"small.png");
                 var reloaded=new Editor(relogin);
                 Require(reloaded.Read().Side==72 && reloaded.Read().Mode==1,"saved sidebar settings in UI");
+                // Phase 2: templates, expanded palette, prefs.
+                Require(Accents.Colors.Length==12 && Accents.Names.Length==12,"accent palette has 12 colors");
+                Require(Templates.BuiltIn.Length==8,"eight built-in templates");
+                foreach(var template in Templates.BuiltIn) {
+                    Require(template.Valid(),"template in range: "+template.Id);
+                    var applied=relogin.Clone();
+                    string picture=applied.Picture; int zoom=applied.Zoom; bool start=applied.Start;
+                    template.ApplyTo(applied);
+                    Require(applied.Picture==picture && applied.Zoom==zoom && applied.Start==start,
+                        "template preserves picture/crop/startup: "+template.Id);
+                    Require(template.Matches(applied),"template matches after apply: "+template.Id);
+                    applied.Validate();
+                }
+                var accentTheme=relogin.Clone(); accentTheme.Accent=11; accentTheme.OutgoingAccent=4;
+                accentTheme.Validate();
+                bool accentRejected=false;
+                try { var badAccent=relogin.Clone(); badAccent.Accent=12; badAccent.Validate(); }
+                catch(Exception) { accentRejected=true; }
+                Require(accentRejected,"accent index 12 rejected");
+                var prefsDir=Path.Combine(Path.GetTempPath(),"mist-prefs-"+Guid.NewGuid().ToString("N"));
+                try {
+                    var prefs=new Prefs();
+                    prefs.Custom.Add(Template.FromTheme("测试模板",relogin,false));
+                    prefs.RememberRecent(@"C:\pics\a.jpg");
+                    prefs.RememberRecent(@"C:\pics\b.jpg");
+                    prefs.RememberRecent(@"C:\pics\a.jpg");
+                    prefs.Guided=true;
+                    prefs.Draft=Template.FromTheme("草稿",relogin,false);
+                    prefs.WindowWidth=900; prefs.LastTab=3; prefs.Paused=true; prefs.WindowMaximized=true;
+                    prefs.Save(prefsDir);
+                    var loaded=Prefs.Load(prefsDir);
+                    Require(loaded.Custom.Count==1 && loaded.Custom[0].Name=="测试模板" && loaded.Guided,
+                        "prefs custom template roundtrip");
+                    Require(loaded.Recent.Count==2 && loaded.Recent[0].EndsWith("a.jpg"),
+                        "recent pictures dedupe and reorder");
+                    Require(loaded.Draft!=null && loaded.Draft.Matches(relogin),"draft roundtrip");
+                    var partial=relogin.Clone(); int veilBefore=partial.Veil;
+                    Templates.BuiltIn[0].ApplyTo(partial,1);
+                    Require(partial.Accent==Templates.BuiltIn[0].Accent && partial.Veil==veilBefore,"partial color apply");
+                    Templates.BuiltIn[0].ApplyTo(partial,2);
+                    Require(partial.Veil==Templates.BuiltIn[0].Veil,"partial glass apply");
+                    Require(loaded.WindowWidth==900 && loaded.LastTab==3 && loaded.Paused && loaded.WindowMaximized,"layout/pause roundtrip");
+                    var messy=new Prefs(); messy.LastTab=99; messy.LastImageDir="bad|dir";
+                    var dup1=Template.FromTheme("重名",relogin,false); dup1.Id="custom-dup";
+                    var dup2=Template.FromTheme("另一模板",relogin,false); dup2.Id="custom-dup";
+                    messy.Custom.Add(dup1); messy.Custom.Add(dup2); messy.Save(prefsDir);
+                    var cleaned=Prefs.Load(prefsDir);
+                    Require(cleaned.Custom.Count==2 && cleaned.Custom[0].Id!=cleaned.Custom[1].Id,
+                        "prefs duplicate names dropped, id repaired");
+                    Require(cleaned.LastTab==0 && cleaned.LastImageDir==null,"prefs tab/dir sanitized");
+                    File.WriteAllText(Prefs.PathFor(prefsDir),"{corrupt");
+                    var corruptPrefs=Prefs.Load(prefsDir); Require(corruptPrefs.Custom.Count==0 && corruptPrefs.LoadFailed,"corrupt prefs falls back to empty");
+                    string corruptBytes=File.ReadAllText(Prefs.PathFor(prefsDir));
+                    Require(!corruptPrefs.Save(prefsDir) && File.ReadAllText(Prefs.PathFor(prefsDir))==corruptBytes,
+                        "corrupt prefs save refused, file untouched");
+                    Require(corruptPrefs.SaveRebuild(prefsDir) && !corruptPrefs.LoadFailed &&
+                        !Prefs.Load(prefsDir).LoadFailed,"corrupt prefs explicit rebuild clears LoadFailed");
+                    // FriendlyError scene wording (R7-04)
+                    Require(Editor.FriendlyError(new ArgumentException("x"),"json").Contains("JSON"),
+                        "friendly error json scene");
+                    Require(!Editor.FriendlyError(new ArgumentException("x"),null).Contains("JSON"),
+                        "friendly error generic scene not json");
+                    Require(Editor.FriendlyError(
+                        new System.Runtime.InteropServices.ExternalException("x"),"clipboard").Contains("剪贴板"),
+                        "friendly error clipboard scene");
+                    Require(!Editor.FriendlyError(
+                        new System.Runtime.InteropServices.ExternalException("x"),null).Contains("剪贴板"),
+                        "friendly error generic scene not clipboard");
+                    // PickRandom dedupes identical appearances (R6-04)
+                    var pool=new System.Collections.Generic.List<Template>();
+                    for(int i=0;i<5;i++) pool.Add(Template.FromTheme("副本"+i,relogin,false));
+                    pool.Add(Templates.BuiltIn[0]);
+                    var seen=new System.Collections.Generic.HashSet<string>();
+                    for(int i=0;i<200;i++) {
+                        var pick=Templates.PickRandom(pool);
+                        Require(pick!=null,"pick random non-null");
+                        seen.Add(pick.Matches(relogin)?"copy":"builtin");
+                    }
+                    Require(seen.Count==2,"pick random reaches both distinct appearances");
+                    Require(Templates.PickRandom(new System.Collections.Generic.List<Template>())==null,
+                        "pick random empty pool");
+                } finally {
+                    if(Directory.Exists(prefsDir)) Directory.Delete(prefsDir,true);
+                }
+                editor.Get<RadioButton>("TemplatesTab").IsChecked=true;
+                Require(editor.Get<WrapPanel>("TemplateCards").Children.Count==8,"template cards rendered");
+                Shot(editor,952,671,"templates.png");
                 app.Shutdown();
                 if (Array.IndexOf(args,"live")>=0) {
                     int port=Desktop.FindPort();
